@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GovSync — Transparansi Anggaran Digital Indonesia 2045</title>
+  <meta name="description" content="GovSync: Platform participatory budgeting berbasis blockchain & AI untuk mengawal setiap rupiah APBD. Transparansi, akuntabel, dan berdaulat." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:    #0A2540;
+      --teal:    #00C4B4;
+      --teal-lt: #00E5D3;
+      --gold:    #D4AF77;
+      --gold-lt: #F3CF99;
+      --bg:      #F4F7FB;
+      --white:   #FFFFFF;
+      --gray-1:  #F8FAFC;
+      --gray-2:  #EEF2F7;
+      --gray-3:  #CBD5E1;
+      --gray-4:  #94A3B8;
+      --gray-5:  #64748B;
+      --red:     #EF4444;
+      --green:   #10B981;
+      --blue:    #3B82F6;
+      --amber:   #F59E0B;
+      --purple:  #8B5CF6;
+      --radius:  1.75rem;
+      --shadow-sm: 0 1px 3px rgba(10,37,64,.06), 0 4px 16px rgba(10,37,64,.04);
+      --shadow-md: 0 4px 24px rgba(10,37,64,.10), 0 1px 3px rgba(10,37,64,.06);
+      --shadow-lg: 0 12px 48px rgba(10,37,64,.14), 0 4px 16px rgba(10,37,64,.08);
+      --shadow-xl: 0 24px 80px rgba(10,37,64,.18), 0 8px 32px rgba(10,37,64,.10);
+      --shadow-teal: 0 0 32px rgba(0,196,180,.25);
+      --shadow-gold: 0 0 32px rgba(212,175,119,.25);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--teal); color: #fff; }
+
+    /* =============================================
+       SCROLL-BASED ANIMATIONS
+    ============================================= */
+    .reveal {
+      opacity: 0;
+      transform: translateY(60px);
+      transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left  { opacity: 0; transform: translateX(-60px); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(60px);  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .reveal-scale { opacity: 0; transform: scale(.88); transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); }
+    .reveal-scale.visible { opacity: 1; transform: scale(1); }
+    .delay-1 { transition-delay: .1s; }
+    .delay-2 { transition-delay: .2s; }
+    .delay-3 { transition-delay: .3s; }
+    .delay-4 { transition-delay: .4s; }
+    .delay-5 { transition-delay: .5s; }
+    .delay-6 { transition-delay: .6s; }
+
+    /* =============================================
+       LAYOUT UTILITIES
+    ============================================= */
+    .container { max-width: 1360px; margin: 0 auto; padding: 0 2rem; }
+    .section { padding: 7rem 0; }
+    .section-sm { padding: 4rem 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: .5rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .gap-8 { gap: 2rem; }
+
+    /* =============================================
+       BADGE & TAGS
+    ============================================= */
+    .badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .3rem 1rem;
+      border-radius: 100px;
+      font-size: .65rem; font-weight: 800;
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+    .badge-teal   { background: rgba(0,196,180,.12); color: var(--teal); }
+    .badge-navy   { background: rgba(10,37,64,.08);  color: var(--navy); }
+    .badge-gold   { background: rgba(212,175,119,.15); color: var(--gold); }
+    .badge-green  { background: rgba(16,185,129,.12); color: var(--green); }
+    .badge-red    { background: rgba(239,68,68,.12);  color: var(--red); }
+    .badge-blue   { background: rgba(59,130,246,.12); color: var(--blue); }
+    .badge-amber  { background: rgba(245,158,11,.12); color: var(--amber); }
+    .badge-purple { background: rgba(139,92,246,.12); color: var(--purple); }
+    .badge-pulse::before {
+      content: '';
+      width: .45rem; height: .45rem;
+      background: currentcolor; border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    /* =============================================
+       BUTTONS
+    ============================================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+      padding: .85rem 2rem;
+      border: none; border-radius: var(--radius);
+      font-family: inherit; font-size: .8rem; font-weight: 800;
+      letter-spacing: .06em; text-transform: uppercase;
+      cursor: pointer; text-decoration: none;
+      transition: transform .2s, box-shadow .2s, background .2s;
+      -webkit-user-select: none; user-select: none;
+    }
+    .btn:active { transform: scale(.96); }
+    .btn-primary {
+      background: var(--navy); color: #fff;
+      box-shadow: 0 4px 20px rgba(10,37,64,.3);
+    }
+    .btn-primary:hover { background: #1a3d6e; box-shadow: 0 8px 32px rgba(10,37,64,.4); transform: translateY(-1px); }
+    .btn-teal {
+      background: var(--teal); color: #fff;
+      box-shadow: var(--shadow-teal);
+    }
+    .btn-teal:hover { background: var(--teal-lt); transform: translateY(-2px); box-shadow: 0 0 40px rgba(0,196,180,.4); }
+    .btn-outline {
+      background: transparent; color: var(--navy);
+      border: 2px solid rgba(10,37,64,.15);
+    }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.15); }
+    .btn-ghost:hover { background: rgba(255,255,255,.18); }
+    .btn-sm { padding: .55rem 1.25rem; font-size: .72rem; }
+    .btn-lg { padding: 1.1rem 2.5rem; font-size: .85rem; }
+    .btn-icon { padding: .75rem; border-radius: 1rem; }
+    .btn-full { width: 100%; }
+
+    /* =============================================
+       CARD BASE
+    ============================================= */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid rgba(10,37,64,.06);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-dark {
+      background: var(--navy);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .card-glass {
+      background: rgba(255,255,255,.7);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.5);
+      box-shadow: var(--shadow-md);
+    }
+    .card-hover {
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-xl);
+    }
+    .card-3d {
+      transform-style: preserve-3d;
+      perspective: 800px;
+    }
+
+    /* =============================================
+       NAVIGATION
+    ============================================= */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      transition: all .4s cubic-bezier(.22,1,.36,1);
+      padding: 1.25rem 0;
+    }
+    #navbar.scrolled {
+      padding: .75rem 0;
+      background: rgba(255,255,255,.80);
+      backdrop-filter: blur(24px) saturate(200%);
+      border-bottom: 1px solid rgba(10,37,64,.06);
+      box-shadow: 0 2px 32px rgba(10,37,64,.08);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1360px; margin: 0 auto; padding: 0 2rem;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: .85rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-logo-icon {
+      width: 2.75rem; height: 2.75rem;
+      background: var(--navy);
+      border-radius: .9rem;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 16px rgba(10,37,64,.3);
+      transition: transform .4s;
+    }
+    .nav-logo:hover .nav-logo-icon { transform: rotate(12deg); }
+    .nav-logo-icon svg { width: 1.4rem; height: 1.4rem; color: var(--teal); }
+    .nav-logo-badge {
+      position: absolute; bottom: -.3rem; right: -.3rem;
+      width: 1.1rem; height: 1.1rem;
+      background: var(--teal); border-radius: .3rem;
+      border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo-badge svg { width: .55rem; height: .55rem; color: #fff; }
+    .nav-brand { line-height: 1; }
+    .nav-brand-name {
+      font-size: 1.35rem; font-weight: 900;
+      color: var(--navy); letter-spacing: -.03em;
+    }
+    .nav-brand-sub {
+      font-size: .58rem; font-weight: 700;
+      color: var(--gray-4); letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex; align-items: center;
+      background: rgba(10,37,64,.04);
+      border: 1px solid rgba(10,37,64,.06);
+      border-radius: 100px;
+      padding: .3rem;
+      gap: .2rem;
+      list-style: none;
+    }
+    .nav-links li a {
+      display: block;
+      padding: .5rem 1.1rem;
+      border-radius: 100px;
+      font-size: .75rem; font-weight: 700;
+      color: var(--gray-5);
+      text-decoration: none;
+      transition: all .25s;
+    }
+    .nav-links li a:hover, .nav-links li a.active {
+      background: var(--white);
+      color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-links li a.active { color: var(--teal); }
+
+    .nav-actions { display: flex; align-items: center; gap: .75rem; }
+    .nav-notif {
+      width: 2.4rem; height: 2.4rem;
+      background: var(--white); border: 1px solid var(--gray-2);
+      border-radius: .8rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s;
+    }
+    .nav-notif:hover { box-shadow: var(--shadow-md); }
+    .nav-notif svg { width: 1.1rem; height: 1.1rem; color: var(--gray-4); }
+    .nav-notif-dot {
+      position: absolute; top: .4rem; right: .4rem;
+      width: .5rem; height: .5rem;
+      background: var(--red); border-radius: 50%;
+      border: 1.5px solid #fff;
+      animation: pulse 1.5s infinite;
+    }
+    .nav-avatar {
+      display: flex; align-items: center; gap: .65rem;
+      background: var(--white); border: 1px solid var(--gray-2);
+      border-radius: 100px;
+      padding: .3rem .9rem .3rem .3rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s;
+    }
+    .nav-avatar:hover { box-shadow: var(--shadow-md); }
+    .nav-avatar img {
+      width: 2rem; height: 2rem; border-radius: 100px;
+      background: var(--gray-2);
+    }
+    .nav-avatar-info { display: none; }
+    .nav-avatar-name { font-size: .75rem; font-weight: 800; color: var(--navy); }
+    .nav-avatar-lvl { font-size: .6rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .08em; }
+    .hamburger {
+      display: none;
+      flex-direction: column; gap: 5px;
+      width: 2.4rem; height: 2.4rem;
+      background: var(--white); border: 1px solid var(--gray-2);
+      border-radius: .8rem; cursor: pointer;
+      align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .hamburger span { display: block; width: 1.1rem; height: 2px; background: var(--navy); border-radius: 2px; transition: .3s; }
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(10,37,64,.95); backdrop-filter: blur(16px);
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 1.5rem; padding: 2rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: #fff; font-size: 1.4rem; font-weight: 800;
+      text-decoration: none; letter-spacing: -.02em;
+      opacity: .7; transition: opacity .2s;
+    }
+    .mobile-menu a:hover { opacity: 1; }
+    .mobile-close {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      width: 2.5rem; height: 2.5rem;
+      background: rgba(255,255,255,.1); border: none; border-radius: .7rem;
+      color: #fff; font-size: 1.2rem; cursor: pointer;
+    }
+
+    /* =============================================
+       PAGE SECTIONS (nav target)
+    ============================================= */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* =============================================
+       HERO SECTION
+    ============================================= */
+    #hero {
+      min-height: 100vh;
+      background: var(--navy);
+      position: relative;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .hero-bg-orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(100px); pointer-events: none;
+    }
+    .hero-orb-1 {
+      width: 50vw; height: 50vw;
+      background: radial-gradient(circle, rgba(0,196,180,.2) 0%, transparent 70%);
+      top: -15vw; right: -10vw;
+    }
+    .hero-orb-2 {
+      width: 40vw; height: 40vw;
+      background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%);
+      bottom: -10vw; left: -10vw;
+    }
+    .hero-orb-3 {
+      width: 25vw; height: 25vw;
+      background: radial-gradient(circle, rgba(212,175,119,.15) 0%, transparent 70%);
+      top: 30%; left: 30%;
+    }
+    /* Grid pattern overlay */
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-content {
+      flex: 1;
+      display: flex; align-items: center;
+      position: relative; z-index: 2;
+      padding-top: 6rem;
+    }
+    .hero-inner { max-width: 1360px; margin: 0 auto; padding: 0 2rem; width: 100%; }
+    .hero-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(0,196,180,.12); border: 1px solid rgba(0,196,180,.25);
+      color: var(--teal);
+      border-radius: 100px; padding: .4rem 1.1rem;
+      font-size: .67rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero-eyebrow-dot { width: .45rem; height: .45rem; background: var(--teal); border-radius: 50%; animation: pulse 1.5s infinite; }
+    .hero-title {
+      font-size: clamp(2.6rem, 5vw, 4.2rem);
+      font-weight: 900; color: #fff;
+      letter-spacing: -.04em; line-height: 1.05;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title .accent { color: var(--teal); }
+    .hero-title .gold    { color: var(--gold); }
+    .hero-desc {
+      font-size: 1rem; color: rgba(255,255,255,.55); font-weight: 500;
+      line-height: 1.7; max-width: 460px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .hero-stats { display: flex; gap: 2.5rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,.08); }
+    .hero-stat { }
+    .hero-stat-val { font-size: 1.6rem; font-weight: 900; color: #fff; letter-spacing: -.04em; }
+    .hero-stat-lbl { font-size: .68rem; font-weight: 700; color: rgba(255,255,255,.4); letter-spacing: .1em; text-transform: uppercase; margin-top: .15rem; }
+
+    /* Hero Right: Floating Cards */
+    .hero-visual {
+      position: relative; height: 520px;
+    }
+    .hero-card {
+      position: absolute;
+      background: rgba(255,255,255,.07);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 1.4rem;
+      padding: 1.4rem;
+      animation: floatCard 5s ease-in-out infinite;
+    }
+    .hero-card-main {
+      width: 340px; left: 50%; transform: translateX(-50%);
+      top: 40px; animation-delay: 0s;
+      padding: 2rem;
+    }
+    .hero-card-mini-1 {
+      width: 210px; left: 0; bottom: 80px;
+      animation-delay: .8s;
+    }
+    .hero-card-mini-2 {
+      width: 190px; right: 0; top: 60px;
+      animation-delay: 1.4s;
+    }
+    .hero-card-mini-3 {
+      width: 200px; right: 10px; bottom: 30px;
+      animation-delay: .4s;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-14px); }
+    }
+    .hero-card-main { animation: floatCardMain 6s ease-in-out infinite; }
+    @keyframes floatCardMain {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%     { transform: translateX(-50%) translateY(-12px); }
+    }
+
+    .hcard-label { font-size: .6rem; font-weight: 800; color: rgba(255,255,255,.5); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .4rem; }
+    .hcard-val { font-size: 2rem; font-weight: 900; color: #fff; letter-spacing: -.04em; }
+    .hcard-sub { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.45); margin-top: .2rem; }
+    .hcard-row { display: flex; align-items: center; justify-content: space-between; }
+    .hcard-pill {
+      display: inline-flex; align-items: center; gap: .3rem;
+      padding: .25rem .7rem; border-radius: 100px;
+      font-size: .6rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .hcard-pill-green { background: rgba(16,185,129,.2); color: #34D399; }
+    .hcard-pill-amber { background: rgba(245,158,11,.2); color: #FCD34D; }
+    .hcard-donut { width: 4rem; height: 4rem; }
+    .hcard-mini-icon {
+      width: 2.2rem; height: 2.2rem;
+      border-radius: .65rem;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: .7rem;
+    }
+    .hcard-mini-title { font-size: .75rem; font-weight: 800; color: #fff; margin-bottom: .15rem; }
+    .hcard-mini-sub   { font-size: .62rem; font-weight: 500; color: rgba(255,255,255,.5); }
+    .hcard-bar-wrap { margin-top: .8rem; height: 4px; background: rgba(255,255,255,.1); border-radius: 4px; overflow: hidden; }
+    .hcard-bar { height: 100%; border-radius: 4px; }
+
+    .orbit-ring {
+      position: absolute; border-radius: 50%;
+      border: 1px dashed rgba(0,196,180,.2);
+      animation: spinOrbit 20s linear infinite;
+      pointer-events: none;
+    }
+    .orbit-ring-2 { animation-direction: reverse; animation-duration: 30s; }
+    @keyframes spinOrbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Hero Bottom Stats Bar */
+    .hero-bar {
+      position: relative; z-index: 2;
+      border-top: 1px solid rgba(255,255,255,.06);
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(10px);
+    }
+    .hero-bar-inner {
+      max-width: 1360px; margin: 0 auto; padding: 1.4rem 2rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .hero-bar-item { display: flex; align-items: center; gap: .75rem; }
+    .hero-bar-icon {
+      width: 2.4rem; height: 2.4rem;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      border-radius: .75rem; display: flex; align-items: center; justify-content: center;
+    }
+    .hero-bar-icon svg { width: 1rem; height: 1rem; }
+    .hero-bar-name { font-size: .67rem; font-weight: 700; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .1em; }
+    .hero-bar-val  { font-size: .8rem; font-weight: 800; color: #fff; }
+
+    /* =============================================
+       SECTION: DASHBOARD ANGGARAN (main app content)
+    ============================================= */
+    #section-dashboard { padding: 5rem 0; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2.5rem; }
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid rgba(10,37,64,.06);
+      border-radius: 1.4rem;
+      padding: 1.5rem 1.6rem;
+      box-shadow: var(--shadow-sm);
+      position: relative; overflow: hidden;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .kpi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .kpi-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--c, var(--teal));
+      border-radius: 1.4rem 1.4rem 0 0;
+    }
+    .kpi-card-icon {
+      width: 2.5rem; height: 2.5rem;
+      border-radius: .8rem;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+      background: var(--ic, rgba(0,196,180,.1));
+    }
+    .kpi-card-icon svg { width: 1.2rem; height: 1.2rem; color: var(--c, var(--teal)); }
+    .kpi-val { font-size: 1.6rem; font-weight: 900; color: var(--navy); letter-spacing: -.04em; line-height: 1; }
+    .kpi-lbl { font-size: .68rem; font-weight: 700; color: var(--gray-4); text-transform: uppercase; letter-spacing: .08em; margin-top: .4rem; }
+    .kpi-delta {
+      display: inline-flex; align-items: center; gap: .25rem;
+      font-size: .68rem; font-weight: 700;
+      margin-top: .6rem;
+      color: var(--green);
+    }
+    .kpi-delta.down { color: var(--red); }
+
+    /* Main Dashboard Grid */
+    .dash-grid { display: grid; grid-template-columns: 1fr 400px; gap: 1.75rem; align-items: start; }
+
+    /* Chart Area */
+    .chart-card { padding: 2rem; }
+    .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; }
+    .chart-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+    .chart-tabs { display: flex; gap: .4rem; }
+    .chart-tab {
+      padding: .4rem .9rem; border-radius: 100px;
+      font-size: .7rem; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer;
+      transition: all .2s; background: none; font-family: inherit;
+      color: var(--gray-4);
+    }
+    .chart-tab.active { background: var(--navy); color: #fff; }
+    .chart-tab:hover:not(.active) { border-color: var(--gray-3); color: var(--navy); }
+
+    /* Bar Chart */
+    .bar-chart { display: flex; align-items: flex-end; gap: .85rem; height: 220px; padding-top: 1rem; }
+    .bar-group { display: flex; flex-direction: column; align-items: center; flex: 1; gap: .6rem; }
+    .bar-wrap { display: flex; align-items: flex-end; gap: 4px; height: 180px; }
+    .bar {
+      width: 22px; border-radius: 6px 6px 2px 2px;
+      transition: height .8s cubic-bezier(.22,1,.36,1), opacity .3s;
+      cursor: pointer; position: relative;
+    }
+    .bar:hover { opacity: .8; }
+    .bar-tooltip {
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff;
+      padding: .3rem .7rem; border-radius: .5rem;
+      font-size: .65rem; font-weight: 700; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .bar:hover .bar-tooltip { opacity: 1; }
+    .bar-lbl { font-size: .62rem; font-weight: 700; color: var(--gray-4); }
+
+    .bar-a { background: linear-gradient(to top, var(--teal), var(--teal-lt)); }
+    .bar-b { background: linear-gradient(to top, rgba(212,175,119,.7), var(--gold)); }
+
+    /* Donut Chart */
+    .donut-wrap { display: flex; align-items: center; gap: 2rem; margin-top: 1rem; }
+    .donut-svg { flex-shrink: 0; }
+    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .donut-center-val { font-size: 1.2rem; font-weight: 900; color: var(--navy); }
+    .donut-center-lbl { font-size: .6rem; font-weight: 700; color: var(--gray-4); }
+    .donut-legend { }
+    .donut-legend-item { display: flex; align-items: center; gap: .6rem; margin-bottom: .65rem; }
+    .donut-legend-dot { width: .7rem; height: .7rem; border-radius: .2rem; flex-shrink: 0; }
+    .donut-legend-name { font-size: .75rem; font-weight: 600; color: var(--navy); }
+    .donut-legend-val  { font-size: .68rem; font-weight: 700; color: var(--gray-4); margin-left: auto; margin-top: .05rem; }
+
+    /* Map Card */
+    .map-card { background: var(--navy); border-radius: 1.75rem; overflow: hidden; padding: 2rem; position: relative; }
+    .map-bg-glow { position: absolute; top: -40%; right: -20%; width: 60%; height: 100%; background: radial-gradient(circle, rgba(0,196,180,.15) 0%, transparent 70%); pointer-events: none; }
+    .map-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; position: relative; z-index: 2; }
+    .map-title { font-size: 1rem; font-weight: 800; color: #fff; }
+    .map-sub   { font-size: .72rem; color: rgba(255,255,255,.4); margin-top: .2rem; }
+    .map-total { text-align: right; }
+    .map-total-label { font-size: .6rem; font-weight: 800; color: var(--teal); letter-spacing: .12em; text-transform: uppercase; }
+    .map-total-val   { font-size: 2rem; font-weight: 900; color: #fff; letter-spacing: -.04em; }
+    .map-viz { width: 100%; height: 200px; position: relative; border-radius: 1rem; overflow: hidden; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); margin-bottom: 1.25rem; }
+    .map-grid-svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .3; }
+    .map-dot {
+      position: absolute;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform .2s;
+    }
+    .map-dot:hover { transform: scale(1.2); }
+    .map-dot-ring { border-radius: 50%; animation: ripple 2s infinite; }
+    @keyframes ripple {
+      0%   { transform: scale(1); opacity: .6; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+    .map-dot-inner { border-radius: 50%; position: relative; z-index: 2; }
+    .map-dot-label {
+      position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      background: #fff; color: var(--navy);
+      padding: .25rem .65rem; border-radius: .5rem;
+      font-size: .62rem; font-weight: 800; white-space: nowrap;
+      box-shadow: var(--shadow-md);
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .map-dot:hover .map-dot-label { opacity: 1; }
+    .map-legend { display: flex; gap: 1rem; position: relative; z-index: 2; }
+    .map-legend-item { display: flex; align-items: center; gap: .4rem; font-size: .62rem; font-weight: 700; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .08em; }
+    .map-legend-dot { width: .5rem; height: .5rem; border-radius: 50%; }
+
+    /* Progress List */
+    .progress-list { }
+    .progress-item { margin-bottom: 1rem; }
+    .progress-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: .45rem; }
+    .progress-name { font-size: .78rem; font-weight: 700; color: var(--navy); }
+    .progress-pct  { font-size: .72rem; font-weight: 800; color: var(--c, var(--teal)); }
+    .progress-bar-bg { height: 6px; background: var(--gray-2); border-radius: 6px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 6px; transition: width 1.2s cubic-bezier(.22,1,.36,1); background: var(--c, var(--teal)); }
+
+    /* Sidebar cards */
+    .sidebar-stack { display: flex; flex-direction: column; gap: 1.4rem; }
+
+    /* =============================================
+       SECTION: VOTING / PARTISIPASI
+    ============================================= */
+    #section-voting { padding: 5rem 0; background: var(--gray-1); }
+    .voting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+    .project-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid rgba(10,37,64,.06);
+      box-shadow: var(--shadow-sm);
+      padding: 2rem 2rem;
+      display: flex; flex-direction: column;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+      position: relative; overflow: hidden;
+    }
+    .project-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-xl); }
+    .project-card-glow {
+      position: absolute; top: 0; right: 0;
+      width: 6rem; height: 6rem;
+      border-radius: 0 var(--radius) 0 100%;
+      background: var(--glow, rgba(0,196,180,.06));
+    }
+    .project-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .project-days { display: flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700; }
+    .project-days.urgent  { color: var(--red); }
+    .project-days.active  { color: var(--amber); }
+    .project-days.normal  { color: var(--gray-4); }
+    .project-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); line-height: 1.35; margin-bottom: .75rem; }
+    .project-loc { display: flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 600; color: var(--gray-4); margin-bottom: 1.25rem; }
+    .project-budget {
+      background: var(--gray-1); border-radius: 1rem;
+      padding: .9rem 1.1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .project-budget-lbl { font-size: .62rem; font-weight: 700; color: var(--gray-4); text-transform: uppercase; letter-spacing: .08em; }
+    .project-budget-val { font-size: .95rem; font-weight: 900; color: var(--navy); }
+    .project-support { margin-bottom: 1.25rem; }
+    .project-support-meta { display: flex; justify-content: space-between; margin-bottom: .5rem; }
+    .project-support-lbl { font-size: .7rem; font-weight: 700; color: var(--gray-4); }
+    .project-support-pct { font-size: .7rem; font-weight: 800; color: var(--c, var(--teal)); }
+    .project-bar-bg { height: 6px; background: var(--gray-2); border-radius: 6px; overflow: hidden; }
+    .project-bar-fill { height: 100%; border-radius: 6px; background: var(--c, var(--teal)); transition: width 1.2s cubic-bezier(.22,1,.36,1); }
+    .project-voters { display: flex; align-items: center; gap: .5rem; margin-bottom: 1.5rem; }
+    .voter-avatars { display: flex; }
+    .voter-avatar { width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid #fff; margin-left: -.5rem; background: var(--gray-2); }
+    .voter-avatar:first-child { margin-left: 0; }
+    .voter-count { font-size: .7rem; font-weight: 700; color: var(--gray-5); }
+    .vote-btn-wrap { margin-top: auto; display: flex; gap: .75rem; }
+
+    /* Voted State */
+    .project-card.voted { border-color: rgba(0,196,180,.3); }
+    .project-card.voted .vote-btn-voted {
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      width: 100%; padding: .85rem 0; border-radius: 1rem;
+      background: rgba(0,196,180,.1); border: 2px solid rgba(0,196,180,.3);
+      color: var(--teal); font-size: .78rem; font-weight: 800;
+    }
+
+    /* =============================================
+       SECTION: PROFIL & CIVIC REWARDS
+    ============================================= */
+    #section-profile { padding: 5rem 0; }
+    .profile-grid { display: grid; grid-template-columns: 380px 1fr; gap: 2rem; align-items: start; }
+
+    /* Profile Card */
+    .profile-card { }
+    .profile-card-banner {
+      height: 100px; background: linear-gradient(135deg, var(--navy), #1a3d6e, #0f3460);
+      border-radius: 1.75rem 1.75rem 0 0; position: relative; overflow: hidden;
+    }
+    .profile-card-banner-orb { position: absolute; border-radius: 50%; background: var(--teal); opacity: .15; }
+    .profile-card-body { padding: 0 1.75rem 1.75rem; position: relative; }
+    .profile-avatar-wrap {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-top: -2.5rem; margin-bottom: 1rem;
+    }
+    .profile-avatar-ring {
+      width: 5rem; height: 5rem;
+      border-radius: 50%; border: 3px solid #fff;
+      overflow: hidden; background: var(--gray-2);
+      box-shadow: var(--shadow-lg);
+    }
+    .profile-avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-level {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .45rem .9rem; background: var(--navy);
+      border-radius: 100px; border: 2px solid var(--gold);
+    }
+    .profile-level-text { font-size: .7rem; font-weight: 800; color: var(--gold); letter-spacing: .05em; }
+    .profile-level-num { font-size: .8rem; font-weight: 900; color: #fff; }
+    .profile-name { font-size: 1.15rem; font-weight: 900; color: var(--navy); margin-bottom: .25rem; }
+    .profile-nik { font-size: .7rem; font-weight: 700; color: var(--gray-4); display: flex; align-items: center; gap: .4rem; }
+    .profile-verified { color: var(--teal); display: flex; align-items: center; gap: .25rem; font-size: .68rem; font-weight: 700; }
+    .profile-verified svg { width: .8rem; height: .8rem; }
+    .profile-divider { border: none; border-top: 1px solid var(--gray-2); margin: 1.2rem 0; }
+    .profile-stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .75rem; margin-bottom: 1.25rem; }
+    .profile-stat { text-align: center; padding: .75rem; background: var(--gray-1); border-radius: 1rem; }
+    .profile-stat-val { font-size: 1.15rem; font-weight: 900; color: var(--navy); }
+    .profile-stat-lbl { font-size: .62rem; font-weight: 700; color: var(--gray-4); text-transform: uppercase; letter-spacing: .06em; margin-top: .15rem; }
+
+    /* NIK Verification */
+    .nik-card { padding: 1.25rem; background: linear-gradient(135deg, rgba(10,37,64,.03), white); border-radius: 1.2rem; border: 1px solid rgba(10,37,64,.08); }
+    .nik-status { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+    .nik-icon { width: 2rem; height: 2rem; border-radius: .6rem; background: rgba(0,196,180,.12); display: flex; align-items: center; justify-content: center; }
+    .nik-icon svg { width: .9rem; height: .9rem; color: var(--teal); }
+    .nik-label { font-size: .8rem; font-weight: 800; color: var(--navy); }
+    .nik-sub   { font-size: .67rem; font-weight: 600; color: var(--gray-4); }
+    .nik-value { font-family: 'JetBrains Mono', monospace; font-size: .8rem; font-weight: 600; color: var(--navy); background: var(--gray-1); border-radius: .6rem; padding: .5rem .9rem; letter-spacing: .04em; }
+
+    /* Rewards Card */
+    .rewards-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a4a7b 60%, #0f3460 100%);
+      border-radius: var(--radius); padding: 2rem;
+      position: relative; overflow: hidden;
+    }
+    .rewards-card::before {
+      content: ''; position: absolute;
+      top: -50%; right: -20%; width: 70%; aspect-ratio: 1;
+      background: radial-gradient(circle, rgba(0,196,180,.25) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .rewards-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; position: relative; z-index: 1; }
+    .rewards-card-title { font-size: 1rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: .5rem; }
+    .rewards-total { position: relative; z-index: 1; margin-bottom: 1.25rem; }
+    .rewards-total-val { font-size: 3.2rem; font-weight: 900; color: #fff; letter-spacing: -.05em; line-height: 1; }
+    .rewards-total-lbl { font-size: .68rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .1em; }
+    .rewards-tier { position: relative; z-index: 1; }
+    .rewards-progress-bg { height: 8px; background: rgba(255,255,255,.12); border-radius: 8px; overflow: hidden; margin-bottom: .75rem; }
+    .rewards-progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-lt)); border-radius: 8px; transition: width 1.5s cubic-bezier(.22,1,.36,1); }
+    .rewards-tier-text { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.55); line-height: 1.5; }
+    .rewards-tier-text strong { color: var(--gold-lt); }
+    .rewards-cta { margin-top: 1.5rem; position: relative; z-index: 1; }
+
+    /* Activity Log */
+    .activity-card { padding: 1.75rem; }
+    .activity-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .activity-title { font-size: 1rem; font-weight: 800; color: var(--navy); }
+    .activity-list { display: flex; flex-direction: column; gap: 0; }
+    .activity-item {
+      display: flex; gap: 1rem; padding: 1rem 0;
+      border-bottom: 1px solid var(--gray-2);
+      align-items: flex-start;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-icon {
+      width: 2.2rem; height: 2.2rem; border-radius: .7rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .activity-icon svg { width: .9rem; height: .9rem; }
+    .activity-content { flex: 1; }
+    .activity-title-item { font-size: .8rem; font-weight: 700; color: var(--navy); margin-bottom: .2rem; }
+    .activity-meta  { font-size: .68rem; font-weight: 600; color: var(--gray-4); }
+    .activity-pts   { font-size: .78rem; font-weight: 800; color: var(--teal); white-space: nowrap; }
+    .rewards-badges-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+    .rewards-badge {
+      text-align: center; padding: 1rem .75rem;
+      background: var(--white); border: 1px solid var(--gray-2);
+      border-radius: 1.2rem; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .rewards-badge:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .rewards-badge-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+    .rewards-badge-name { font-size: .65rem; font-weight: 800; color: var(--navy); }
+    .rewards-badge-pts  { font-size: .6rem; font-weight: 700; color: var(--teal); margin-top: .15rem; }
+    .rewards-badge.locked { opacity: .4; filter: grayscale(1); }
+
+    /* =============================================
+       SECTION: AUDIT TRAIL
+    ============================================= */
+    #section-audit { padding: 5rem 0; background: var(--gray-1); }
+    .audit-grid { display: grid; grid-template-columns: 1fr 380px; gap: 2rem; align-items: start; }
+
+    .audit-table-card { padding: 1.75rem; }
+    .audit-table-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .audit-table-title { font-size: 1rem; font-weight: 800; color: var(--navy); }
+    .audit-search {
+      display: flex; align-items: center; gap: .6rem;
+      background: var(--gray-1); border: 1px solid var(--gray-2);
+      border-radius: .9rem; padding: .5rem 1rem;
+    }
+    .audit-search input {
+      border: none; background: none; outline: none;
+      font-family: inherit; font-size: .78rem; font-weight: 500; color: var(--navy);
+      width: 180px;
+    }
+    .audit-search input::placeholder { color: var(--gray-3); }
+    .audit-search svg { width: .9rem; height: .9rem; color: var(--gray-4); }
+    .audit-table { width: 100%; border-collapse: collapse; }
+    .audit-table th {
+      font-size: .62rem; font-weight: 800; color: var(--gray-4);
+      text-transform: uppercase; letter-spacing: .08em;
+      padding: .6rem .8rem; text-align: left;
+      border-bottom: 1px solid var(--gray-2);
+    }
+    .audit-table td { padding: .9rem .8rem; border-bottom: 1px solid var(--gray-2); vertical-align: middle; }
+    .audit-table tr:hover td { background: var(--gray-1); }
+    .audit-hash {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem; font-weight: 600; color: var(--navy);
+      background: var(--gray-1); padding: .25rem .6rem; border-radius: .4rem;
+    }
+    .audit-event { font-size: .78rem; font-weight: 700; color: var(--navy); }
+    .audit-actor { font-size: .72rem; font-weight: 600; color: var(--gray-5); }
+    .audit-time  { font-size: .68rem; font-weight: 600; color: var(--gray-4); }
+    .audit-status-badge {
+      display: inline-flex; align-items: center; gap: .3rem;
+      padding: .25rem .7rem; border-radius: 100px;
+      font-size: .63rem; font-weight: 800;
+    }
+
+    /* Blockchain Integrity Card */
+    .integrity-card { background: var(--navy); border-radius: var(--radius); padding: 2rem; }
+    .integrity-header { margin-bottom: 1.5rem; }
+    .integrity-title { font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: .3rem; }
+    .integrity-sub   { font-size: .72rem; color: rgba(255,255,255,.4); }
+    .integrity-score { text-align: center; padding: 1.5rem 0; }
+    .integrity-score-ring {
+      width: 8rem; height: 8rem; margin: 0 auto 1rem;
+      position: relative;
+    }
+    .integrity-score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .integrity-score-num {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 1.6rem; font-weight: 900; color: #fff;
+    }
+    .integrity-score-pct { font-size: .65rem; font-weight: 700; color: var(--teal); }
+    .integrity-score-label { font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.5); }
+    .integrity-checks { display: flex; flex-direction: column; gap: .75rem; }
+    .integrity-check { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; background: rgba(255,255,255,.05); border-radius: 1rem; border: 1px solid rgba(255,255,255,.07); }
+    .integrity-check-icon { width: 1.8rem; height: 1.8rem; border-radius: .5rem; display: flex; align-items: center; justify-content: center; }
+    .integrity-check-icon svg { width: .8rem; height: .8rem; }
+    .integrity-check-text { flex: 1; }
+    .integrity-check-name  { font-size: .75rem; font-weight: 700; color: #fff; }
+    .integrity-check-sub   { font-size: .63rem; font-weight: 600; color: rgba(255,255,255,.4); }
+    .integrity-check-status{ font-size: .63rem; font-weight: 800; color: var(--teal); }
+
+    /* Block Explorer */
+    .block-explorer { margin-top: 1.5rem; }
+    .block-chain { display: flex; flex-direction: column; gap: .75rem; }
+    .block-item {
+      display: flex; align-items: stretch; gap: .75rem;
+    }
+    .block-line-wrap { display: flex; flex-direction: column; align-items: center; }
+    .block-circle { width: 1rem; height: 1rem; border-radius: 50%; background: var(--teal); flex-shrink: 0; margin-top: .4rem; box-shadow: 0 0 8px rgba(0,196,180,.6); }
+    .block-line { flex: 1; width: 2px; background: linear-gradient(to bottom, var(--teal), rgba(0,196,180,.2)); border-radius: 2px; }
+    .block-item:last-child .block-line { display: none; }
+    .block-content { flex: 1; background: var(--white); border-radius: 1rem; padding: 1rem; box-shadow: var(--shadow-sm); margin-bottom: .75rem; }
+    .block-id { font-family: 'JetBrains Mono', monospace; font-size: .65rem; font-weight: 600; color: var(--teal); margin-bottom: .3rem; }
+    .block-event { font-size: .78rem; font-weight: 700; color: var(--navy); margin-bottom: .2rem; }
+    .block-meta  { font-size: .67rem; font-weight: 600; color: var(--gray-4); }
+    .block-hash  { font-family: 'JetBrains Mono', monospace; font-size: .6rem; font-weight: 500; color: var(--gray-3); margin-top: .3rem; word-break: break-all; }
+
+    /* =============================================
+       SECTION HEADERS
+    ============================================= */
+    .section-header { text-align: center; margin-bottom: 4rem; }
+    .section-eyebrow { margin-bottom: .75rem; }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 900; color: var(--navy);
+      letter-spacing: -.04em; line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .section-title .accent { color: var(--teal); }
+    .section-desc { font-size: .95rem; color: var(--gray-5); max-width: 540px; margin: 0 auto; line-height: 1.7; }
+    .section-header-left { margin-bottom: 2rem; }
+    .section-header-left .section-title { text-align: left; }
+    .section-header-left .section-desc  { text-align: left; margin: 0; }
+
+    /* =============================================
+       FEATURE SECTION (Cara Kerja)
+    ============================================= */
+    #section-features { padding: 7rem 0; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .feature-card {
+      padding: 2rem; border-radius: var(--radius);
+      background: var(--white); border: 1px solid rgba(10,37,64,.06);
+      box-shadow: var(--shadow-sm);
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+    }
+    .feature-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-xl); }
+    .feature-card-dark { background: var(--navy); border-color: transparent; }
+    .feature-icon {
+      width: 3.2rem; height: 3.2rem;
+      border-radius: 1rem; margin-bottom: 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .feature-icon svg { width: 1.5rem; height: 1.5rem; }
+    .feature-num { font-size: .65rem; font-weight: 800; color: var(--gray-3); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .5rem; }
+    .feature-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-bottom: .75rem; letter-spacing: -.02em; }
+    .feature-card-dark .feature-title { color: #fff; }
+    .feature-card-dark .feature-num { color: rgba(255,255,255,.3); }
+    .feature-desc { font-size: .82rem; color: var(--gray-5); line-height: 1.65; }
+    .feature-card-dark .feature-desc { color: rgba(255,255,255,.5); }
+    .feature-stat {
+      display: flex; align-items: baseline; gap: .35rem;
+      margin-top: 1.5rem; padding-top: 1.5rem;
+      border-top: 1px solid rgba(10,37,64,.06);
+    }
+    .feature-card-dark .feature-stat { border-top-color: rgba(255,255,255,.08); }
+    .feature-stat-val { font-size: 1.5rem; font-weight: 900; color: var(--teal); letter-spacing: -.04em; }
+    .feature-stat-lbl { font-size: .68rem; font-weight: 700; color: var(--gray-4); }
+    .feature-card-dark .feature-stat-lbl { color: rgba(255,255,255,.4); }
+
+    /* =============================================
+       TRUST SECTION
+    ============================================= */
+    #section-trust { padding: 5rem 0; background: var(--navy); position: relative; overflow: hidden; }
+    .trust-bg-orb { position: absolute; border-radius: 50%; filter: blur(100px); pointer-events: none; }
+    .trust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .trust-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .trust-metric {
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 1.5rem; padding: 1.75rem 1.5rem;
+      transition: background .3s;
+    }
+    .trust-metric:hover { background: rgba(255,255,255,.08); }
+    .trust-metric-val { font-size: 2.2rem; font-weight: 900; color: #fff; letter-spacing: -.05em; line-height: 1; }
+    .trust-metric-lbl { font-size: .7rem; font-weight: 700; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .08em; margin-top: .5rem; }
+    .trust-metric-sub { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.25); margin-top: .25rem; }
+    .trust-text-title { font-size: 2.4rem; font-weight: 900; color: #fff; letter-spacing: -.04em; line-height: 1.1; margin-bottom: 1.5rem; }
+    .trust-text-title .accent { color: var(--teal); }
+    .trust-text-desc { font-size: .92rem; color: rgba(255,255,255,.5); line-height: 1.7; margin-bottom: 2rem; }
+    .trust-tech-stack { display: flex; flex-direction: column; gap: .75rem; }
+    .trust-tech-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); border-radius: 1.1rem; }
+    .trust-tech-icon { width: 2.2rem; height: 2.2rem; border-radius: .65rem; display: flex; align-items: center; justify-content: center; }
+    .trust-tech-icon svg { width: 1rem; height: 1rem; }
+    .trust-tech-name { font-size: .82rem; font-weight: 800; color: #fff; }
+    .trust-tech-sub  { font-size: .68rem; font-weight: 600; color: rgba(255,255,255,.4); }
+    .trust-tech-status { margin-left: auto; }
+
+    /* =============================================
+       CTA SECTION
+    ============================================= */
+    #section-cta { padding: 6rem 0; }
+    .cta-card {
+      background: linear-gradient(135deg, var(--navy), #1a4a7b);
+      border-radius: 2.5rem; padding: 5rem 4rem;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-card-orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+    .cta-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; color: #fff; letter-spacing: -.04em; line-height: 1.1; margin-bottom: 1.25rem; }
+    .cta-title .accent { color: var(--teal); }
+    .cta-desc { font-size: .95rem; color: rgba(255,255,255,.5); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7; }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    /* =============================================
+       FOOTER
+    ============================================= */
+    footer {
+      background: var(--navy);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 4rem 0 2rem;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+    .footer-brand-desc { font-size: .82rem; color: rgba(255,255,255,.35); line-height: 1.7; margin-top: .85rem; max-width: 280px; }
+    .footer-col-title { font-size: .78rem; font-weight: 800; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 1.1rem; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+    .footer-links li a { font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.35); text-decoration: none; transition: color .2s; }
+    .footer-links li a:hover { color: var(--teal); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.06); padding-top: 1.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-copy { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.25); }
+    .footer-sdg { display: flex; gap: .5rem; }
+    .sdg-badge {
+      padding: .3rem .7rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      border-radius: .5rem; font-size: .62rem; font-weight: 800; color: rgba(255,255,255,.5);
+    }
+
+    /* =============================================
+       ANIMATIONS
+    ============================================= */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .5; transform: scale(.85); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scanLine {
+      0%   { top: -2px; }
+      100% { top: 100%; }
+    }
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      animation: scanLine 3s linear infinite;
+      pointer-events: none;
+    }
+
+    /* =============================================
+       TOAST / NOTIFICATION
+    ============================================= */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--white); border: 1px solid rgba(10,37,64,.08);
+      border-radius: 1.2rem; padding: 1rem 1.5rem;
+      box-shadow: var(--shadow-xl);
+      transform: translateY(100px) scale(.9); opacity: 0;
+      transition: all .4s cubic-bezier(.22,1,.36,1);
+      max-width: 360px;
+    }
+    .toast.show { transform: translateY(0) scale(1); opacity: 1; }
+    .toast-icon { width: 2.2rem; height: 2.2rem; border-radius: .7rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .toast-icon svg { width: .9rem; height: .9rem; }
+    .toast-title { font-size: .82rem; font-weight: 800; color: var(--navy); margin-bottom: .1rem; }
+    .toast-msg   { font-size: .72rem; font-weight: 600; color: var(--gray-5); }
+    .toast-close { position: absolute; top: .6rem; right: .75rem; background: none; border: none; color: var(--gray-4); cursor: pointer; font-size: .9rem; }
+
+    /* =============================================
+       MODAL (Vote Confirmation)
+    ============================================= */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(10,37,64,.7); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 2rem;
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--white); border-radius: 2rem; padding: 2.5rem;
+      max-width: 480px; width: 100%;
+      transform: scale(.9) translateY(20px); transition: transform .35s cubic-bezier(.22,1,.36,1);
+      position: relative;
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-icon { width: 4rem; height: 4rem; background: rgba(0,196,180,.1); border-radius: 1.2rem; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; }
+    .modal-icon svg { width: 1.8rem; height: 1.8rem; color: var(--teal); }
+    .modal-title { font-size: 1.3rem; font-weight: 900; color: var(--navy); margin-bottom: .75rem; }
+    .modal-desc  { font-size: .88rem; color: var(--gray-5); line-height: 1.65; margin-bottom: 1.5rem; }
+    .modal-project { background: var(--gray-1); border-radius: 1.2rem; padding: 1.25rem; margin-bottom: 1.75rem; }
+    .modal-project-title { font-size: .9rem; font-weight: 800; color: var(--navy); margin-bottom: .3rem; }
+    .modal-project-sub { font-size: .75rem; font-weight: 600; color: var(--gray-5); }
+    .modal-actions { display: flex; gap: .75rem; }
+    .modal-close-btn { position: absolute; top: 1.5rem; right: 1.5rem; background: var(--gray-1); border: none; border-radius: .7rem; width: 2rem; height: 2rem; cursor: pointer; color: var(--gray-5); font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+
+    /* =============================================
+       SCROLL PROGRESS BAR
+    ============================================= */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--teal-lt));
+      z-index: 9999; transition: width .1s; border-radius: 0 3px 3px 0;
+      box-shadow: 0 0 10px rgba(0,196,180,.6);
+    }
+
+    /* =============================================
+       RESPONSIVE
+    ============================================= */
+    @media (max-width: 1100px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .audit-grid { grid-template-columns: 1fr; }
+      .profile-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .trust-grid  { grid-template-columns: 1fr; gap: 3rem; }
+    }
+    @media (max-width: 900px) {
+      .hero-layout { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .voting-grid  { grid-template-columns: 1fr; }
+      .features-grid{ grid-template-columns: 1fr; }
+      .trust-metrics{ grid-template-columns: repeat(2, 1fr); }
+      .rewards-badges-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .container { padding: 0 1.25rem; }
+      .nav-links { display: none; }
+      .nav-avatar-info { display: none !important; }
+      .hamburger { display: flex; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: .75rem; }
+      .section { padding: 4rem 0; }
+      .hero-title { font-size: 2.4rem; }
+      .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+      .hero-cta { flex-direction: column; }
+      .btn-lg { padding: .9rem 1.75rem; }
+      .cta-card { padding: 3rem 1.5rem; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .audit-table th:nth-child(3), .audit-table td:nth-child(3) { display: none; }
+    }
+    @media (min-width: 900px) {
+      .nav-avatar-info { display: block; }
+    }
+
+    /* Animated number counter */
+    .counter { display: inline-block; }
+
+    /* Teal underline */
+    .u-teal { text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 4px; }
+
+    /* Misc helpers */
+    .text-center { text-align: center; }
+    .mt-1 { margin-top: .4rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mb-1 { margin-bottom: .4rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     SCROLL PROGRESS BAR
+============================================================ -->
+<div id="scroll-progress" style="width:0"></div>
+
+<!-- ============================================================
+     NAVIGATION
+============================================================ -->
+<header id="navbar">
+  <div class="nav-inner">
+    <a class="nav-logo" onclick="scrollToTop()">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
+        </svg>
+        <div class="nav-logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M9 12l2 2 4-4"/>
+            <circle cx="12" cy="12" r="10"/>
+          </svg>
+        </div>
+      </div>
+      <div class="nav-brand">
+        <div class="nav-brand-name">GovSync</div>
+        <div class="nav-brand-sub">Digital Sovereignty 2045</div>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#section-hero" id="nav-beranda" class="active" onclick="navClick('beranda', event)">Beranda</a></li>
+      <li><a href="#section-dashboard" id="nav-anggaran" onclick="navClick('anggaran', event)">Anggaran</a></li>
+      <li><a href="#section-voting" id="nav-voting" onclick="navClick('voting', event)">Voting</a></li>
+      <li><a href="#section-profile" id="nav-profil" onclick="navClick('profil', event)">Profil</a></li>
+      <li><a href="#section-audit" id="nav-audit" onclick="navClick('audit', event)">Audit Trail</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <div class="nav-notif" title="Notifikasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="nav-notif-dot"></div>
+      </div>
+      <div class="nav-avatar" onclick="navClick('profil', event)">
+        <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Kaka&backgroundColor=e2e8f0" alt="Avatar Pengguna" />
+        <div class="nav-avatar-info">
+          <div class="nav-avatar-name">Kaka Dimas S.</div>
+          <div class="nav-avatar-lvl">Surabaya · Lvl 12</div>
+        </div>
+      </div>
+      <button class="hamburger" id="hamburger-btn" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <button class="mobile-close" id="mobile-close">✕</button>
+  <a href="#section-hero" onclick="closeMobileMenu(); navClick('beranda', event)">Beranda</a>
+  <a href="#section-dashboard" onclick="closeMobileMenu(); navClick('anggaran', event)">Anggaran</a>
+  <a href="#section-voting" onclick="closeMobileMenu(); navClick('voting', event)">Voting</a>
+  <a href="#section-profile" onclick="closeMobileMenu(); navClick('profil', event)">Profil & Rewards</a>
+  <a href="#section-audit" onclick="closeMobileMenu(); navClick('audit', event)">Audit Trail</a>
+</div>
+
+<!-- ============================================================
+     HERO SECTION
+============================================================ -->
+<section id="section-hero">
+  <div id="hero">
+    <div class="hero-bg-orb hero-orb-1"></div>
+    <div class="hero-bg-orb hero-orb-2"></div>
+    <div class="hero-bg-orb hero-orb-3"></div>
+    <div class="hero-grid"></div>
+
+    <div class="hero-content">
+      <div class="hero-inner">
+        <div class="hero-layout">
+          <!-- Left: Text -->
+          <div>
+            <div class="hero-eyebrow reveal">
+              <div class="hero-eyebrow-dot"></div>
+              GovTech Indonesia · Asta Cita ke-7
+            </div>
+            <h1 class="hero-title reveal delay-1">
+              Kedaulatan<br/>
+              Anggaran<br/>
+              <span class="accent">di Tangan</span><br/>
+              <span class="gold">Rakyat.</span>
+            </h1>
+            <p class="hero-desc reveal delay-2">
+              GovSync mengubah "kotak hitam" birokrasi menjadi ekosistem digital transparan berbasis Blockchain & AI — memastikan setiap rupiah APBD dipertanggungjawabkan kepada warga.
+            </p>
+            <div class="hero-cta reveal delay-3">
+              <button class="btn btn-teal btn-lg" onclick="navClick('anggaran', event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Lihat Dashboard
+              </button>
+              <button class="btn btn-ghost btn-lg" onclick="navClick('voting', event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                Ikut Voting
+              </button>
+            </div>
+            <div class="hero-stats reveal delay-4">
+              <div class="hero-stat">
+                <div class="hero-stat-val"><span class="counter" data-target="87.4" data-suffix="T">0</span></div>
+                <div class="hero-stat-lbl">APBD Terkelola</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-val"><span class="counter" data-target="248" data-suffix="K">0</span></div>
+                <div class="hero-stat-lbl">Warga Aktif</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-val"><span class="counter" data-target="98.7" data-suffix="%">0</span></div>
+                <div class="hero-stat-lbl">Akurasi Audit</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Floating Cards Visual -->
+          <div class="hero-visual" style="position:relative;">
+            <!-- Orbit Rings -->
+            <div class="orbit-ring" style="width:420px;height:420px;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+            <div class="orbit-ring orbit-ring-2" style="width:310px;height:310px;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+
+            <!-- Main Card -->
+            <div class="hero-card hero-card-main">
+              <div class="hcard-row mb-2">
+                <div class="hcard-label">Total APBD Jatim 2026</div>
+                <div class="hcard-pill hcard-pill-green">
+                  <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
+                  +12.3%
+                </div>
+              </div>
+              <div class="hcard-val">Rp 87,4T</div>
+              <div class="hcard-sub">Teralokasi & terverifikasi blockchain</div>
+              <!-- Mini bar chart -->
+              <div style="display:flex;align-items:flex-end;gap:4px;margin-top:1rem;height:48px;">
+                <div style="flex:1;background:rgba(0,196,180,.3);border-radius:3px 3px 0 0;height:60%"></div>
+                <div style="flex:1;background:rgba(0,196,180,.4);border-radius:3px 3px 0 0;height:75%"></div>
+                <div style="flex:1;background:rgba(0,196,180,.5);border-radius:3px 3px 0 0;height:65%"></div>
+                <div style="flex:1;background:rgba(0,196,180,.7);border-radius:3px 3px 0 0;height:85%"></div>
+                <div style="flex:1;background:rgba(0,196,180,.9);border-radius:3px 3px 0 0;height:90%"></div>
+                <div style="flex:1;background:var(--teal);border-radius:3px 3px 0 0;height:100%;box-shadow:0 0 8px rgba(0,196,180,.6)"></div>
+              </div>
+            </div>
+
+            <!-- Mini Card 1 -->
+            <div class="hero-card hero-card-mini-1">
+              <div class="hcard-mini-icon" style="background:rgba(0,196,180,.15);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C4B4" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="hcard-mini-title">Blockchain Lock</div>
+              <div class="hcard-mini-sub">Immutable sejak blok #84,219</div>
+              <div class="hcard-bar-wrap">
+                <div class="hcard-bar" style="width:98.7%;background:linear-gradient(90deg,#00C4B4,#00E5D3);"></div>
+              </div>
+            </div>
+
+            <!-- Mini Card 2 -->
+            <div class="hero-card hero-card-mini-2">
+              <div class="hcard-mini-icon" style="background:rgba(212,175,119,.15);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF77" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+              </div>
+              <div class="hcard-mini-title">248K Warga</div>
+              <div class="hcard-mini-sub">Terverifikasi Dukcapil</div>
+              <div class="hcard-bar-wrap">
+                <div class="hcard-bar" style="width:78%;background:linear-gradient(90deg,#D4AF77,#F3CF99);"></div>
+              </div>
+            </div>
+
+            <!-- Mini Card 3 -->
+            <div class="hero-card hero-card-mini-3">
+              <div class="hcard-row">
+                <div>
+                  <div class="hcard-mini-title">Partisipasi</div>
+                  <div class="hcard-mini-sub">Cycle Q2 2026</div>
+                </div>
+                <div class="hcard-pill hcard-pill-amber" style="font-size:.55rem;">
+                  🔥 +32%
+                </div>
+              </div>
+              <div style="font-size:1.5rem;font-weight:900;color:#fff;margin-top:.4rem;">84%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /hero-content -->
+
+    <!-- Bottom status bar -->
+    <div class="hero-bar">
+      <div class="hero-bar-inner">
+        <div class="hero-bar-item">
+          <div class="hero-bar-icon" style="color:var(--teal);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <div class="hero-bar-name">Blockchain</div>
+            <div class="hero-bar-val">Immutable · 98.7%</div>
+          </div>
+        </div>
+        <div class="hero-bar-item">
+          <div class="hero-bar-icon" style="color:#3B82F6;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="hero-bar-name">Geo-Fencing</div>
+            <div class="hero-bar-val">Aktif · 38 Kab/Kota</div>
+          </div>
+        </div>
+        <div class="hero-bar-item">
+          <div class="hero-bar-icon" style="color:var(--gold);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          </div>
+          <div>
+            <div class="hero-bar-name">Civic Rewards</div>
+            <div class="hero-bar-val">14,200 Poin Diklaim</div>
+          </div>
+        </div>
+        <div class="hero-bar-item">
+          <div class="hero-bar-icon" style="color:var(--purple);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div>
+            <div class="hero-bar-name">SIPD Sync</div>
+            <div class="hero-bar-val">Terintegrasi Penuh</div>
+          </div>
+        </div>
+        <div class="hero-bar-item">
+          <div class="hero-bar-icon" style="color:#10B981;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div>
+            <div class="hero-bar-name">Live Monitoring</div>
+            <div class="hero-bar-val" id="live-time">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FEATURE PILLARS SECTION
+============================================================ -->
+<section id="section-features" class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow reveal">
+        <span class="badge badge-teal badge-pulse">Arsitektur GovSync</span>
+      </div>
+      <h2 class="section-title reveal delay-1">Empat Pilar <span class="accent">Tata Kelola Digital</span></h2>
+      <p class="section-desc reveal delay-2">Setiap komponen dirancang preventif — memastikan transparansi, partisipasi, insentif, dan integritas bekerja dalam satu ekosistem terpadu.</p>
+    </div>
+
+    <div class="features-grid">
+      <!-- Feature 1 -->
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon" style="background:rgba(0,196,180,.1);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00C4B4" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+        <div class="feature-num">01 · Transparansi Visual</div>
+        <div class="feature-title">Open Data Dashboard Interaktif</div>
+        <div class="feature-desc">Triliunan rupiah APBD ditampilkan dalam grafik interaktif, heatmap peta daerah, dan visualisasi real-time — bukan PDF statis yang membingungkan.</div>
+        <div class="feature-stat">
+          <div class="feature-stat-val">+47%</div>
+          <div class="feature-stat-lbl">Peningkatan pemahaman anggaran publik</div>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon" style="background:rgba(59,130,246,.1);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="feature-num">02 · Kontrol Akses Asimetris</div>
+        <div class="feature-title">Geo-Fencing Berbasis Domisili KTP</div>
+        <div class="feature-desc">Hak pantau universal untuk semua warga. Hak suara dikunci ketat via API Dukcapil — hanya warga lokal yang terdampak dapat memilih proyek di daerahnya.</div>
+        <div class="feature-stat">
+          <div class="feature-stat-val">0</div>
+          <div class="feature-stat-lbl">Potensi intervensi elite politik luar daerah</div>
+        </div>
+      </div>
+
+      <!-- Feature 3 (Dark) -->
+      <div class="feature-card feature-card-dark reveal delay-3">
+        <div class="feature-icon" style="background:rgba(212,175,119,.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#D4AF77" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        </div>
+        <div class="feature-num">03 · Gamifikasi Demokrasi</div>
+        <div class="feature-title">Civic Rewards & Outcome Expectancy</div>
+        <div class="feature-desc">Poin partisipasi dikonversi menjadi keuntungan nyata — prioritas layanan publik, akses digital premium, dan insentif konkret yang mendorong keterlibatan aktif.</div>
+        <div class="feature-stat">
+          <div class="feature-stat-val" style="color:var(--gold);">68.5%</div>
+          <div class="feature-stat-lbl">Kontribusi outcome expectancy pada adopsi sistem</div>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon" style="background:rgba(139,92,246,.1);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="feature-num">04 · Immutable Audit Trail</div>
+        <div class="feature-title">Benteng Pertahanan Blockchain</div>
+        <div class="feature-desc">Setiap voting warga dikunci dengan cryptographic hash. Modifikasi sekecil apapun memicu peringatan real-time ke lembaga pengawas — kolusi birokrasi mustahil terjadi.</div>
+        <div class="feature-stat">
+          <div class="feature-stat-val">98.7%</div>
+          <div class="feature-stat-lbl">Akurasi integritas ledger blockchain</div>
+        </div>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon" style="background:rgba(245,158,11,.1);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div class="feature-num">05 · Participatory Budgeting</div>
+        <div class="feature-title">Closed-Option Voting Musrenbang</div>
+        <div class="feature-desc">Bappeda mengkurasi proyek strategis selaras SDGs, lalu rakyat memilih langsung. Menghilangkan resistensi birokrasi sekaligus mencegah vandalisme digital.</div>
+        <div class="feature-stat">
+          <div class="feature-stat-val" style="color:var(--amber);">+32%</div>
+          <div class="feature-stat-lbl">Peningkatan civic engagement nyata</div>
+        </div>
+      </div>
+
+      <!-- Feature 6 (Dark) -->
+      <div class="feature-card feature-card-dark reveal delay-3">
+        <div class="feature-icon" style="background:rgba(16,185,129,.15);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="feature-num">06 · Integrasi Nasional</div>
+        <div class="feature-title">SIPD · Dukcapil · SDG 16 Compliant</div>
+        <div class="feature-desc">Terintegrasi penuh dengan SIPD (Permendagri No. 70/2019), API Dukcapil untuk validasi NIK, dan terselaraskan dengan target SDG 16 kelembagaan transparan 2045.</div>
+        <div class="feature-stat">
+          <div class="feature-stat-val" style="color:#10B981;">38</div>
+          <div class="feature-stat-lbl">Kabupaten/Kota Jatim yang terhubung</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     DASHBOARD ANGGARAN
+============================================================ -->
+<section id="section-dashboard" class="section" style="background:var(--bg);">
+  <div class="container">
+    <div class="section-header-left mb-3">
+      <span class="badge badge-teal">Dashboard Anggaran 2026</span>
+      <h2 class="section-title mt-1">Visualisasi <span class="accent">APBD Jawa Timur</span></h2>
+      <p class="section-desc">Data real-time alokasi anggaran daerah dalam format interaktif yang inklusif untuk semua warga.</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card reveal delay-1" style="--c:var(--teal);--ic:rgba(0,196,180,.1)">
+        <div class="kpi-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        </div>
+        <div class="kpi-val">Rp 87,4T</div>
+        <div class="kpi-lbl">Total APBD Terkelola</div>
+        <div class="kpi-delta">▲ +12.3% dari 2025</div>
+      </div>
+      <div class="kpi-card reveal delay-2" style="--c:#3B82F6;--ic:rgba(59,130,246,.1)">
+        <div class="kpi-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="kpi-val">248K</div>
+        <div class="kpi-lbl">Warga Terverifikasi</div>
+        <div class="kpi-delta">▲ +28.4% dari bulan lalu</div>
+      </div>
+      <div class="kpi-card reveal delay-3" style="--c:var(--gold);--ic:rgba(212,175,119,.1)">
+        <div class="kpi-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="kpi-val">84%</div>
+        <div class="kpi-lbl">Tingkat Partisipasi</div>
+        <div class="kpi-delta">▲ +32% vs target</div>
+      </div>
+      <div class="kpi-card reveal delay-4" style="--c:#8B5CF6;--ic:rgba(139,92,246,.1)">
+        <div class="kpi-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="kpi-val">98.7%</div>
+        <div class="kpi-lbl">Integritas Blockchain</div>
+        <div class="kpi-delta">▲ Blok #84,219 terkunci</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- Left Column -->
+      <div class="flex" style="flex-direction:column;gap:1.5rem;">
+
+        <!-- Bar Chart Card -->
+        <div class="card chart-card reveal">
+          <div class="chart-header">
+            <h3 class="chart-title">Alokasi Dana per Sektor</h3>
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="switchTab(this,'month')">2026</button>
+              <button class="chart-tab" onclick="switchTab(this,'quarter')">2025</button>
+              <button class="chart-tab" onclick="switchTab(this,'year')">5 Tahun</button>
+            </div>
+          </div>
+          <!-- Legend -->
+          <div style="display:flex;gap:1.5rem;margin-bottom:1.25rem;">
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:700;color:var(--gray-5);">
+              <div style="width:.7rem;height:.7rem;border-radius:.2rem;background:var(--teal);"></div>Realisasi
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:700;color:var(--gray-5);">
+              <div style="width:.7rem;height:.7rem;border-radius:.2rem;background:var(--gold);"></div>Target
+            </div>
+          </div>
+          <div class="bar-chart" id="bar-chart">
+            <!-- JS-generated bars -->
+          </div>
+        </div>
+
+        <!-- Map Card -->
+        <div class="map-card reveal">
+          <div class="map-bg-glow"></div>
+          <div class="scan-line"></div>
+          <div class="map-header">
+            <div>
+              <div class="map-title">Geo-Monitoring Jawa Timur</div>
+              <div class="map-sub">Sebaran proyek aktif & realisasi anggaran</div>
+            </div>
+            <div class="map-total">
+              <div class="map-total-label">APBD Terkelola</div>
+              <div class="map-total-val">Rp 87,4T</div>
+            </div>
+          </div>
+
+          <div class="map-viz">
+            <svg class="map-grid-svg" viewBox="0 0 600 220" fill="none">
+              <line x1="0" y1="55" x2="600" y2="55" stroke="rgba(0,196,180,.3)" stroke-width=".5" stroke-dasharray="4,6"/>
+              <line x1="0" y1="110" x2="600" y2="110" stroke="rgba(0,196,180,.3)" stroke-width=".5" stroke-dasharray="4,6"/>
+              <line x1="0" y1="165" x2="600" y2="165" stroke="rgba(0,196,180,.3)" stroke-width=".5" stroke-dasharray="4,6"/>
+              <line x1="120" y1="0" x2="120" y2="220" stroke="rgba(0,196,180,.2)" stroke-width=".5" stroke-dasharray="4,8"/>
+              <line x1="240" y1="0" x2="240" y2="220" stroke="rgba(0,196,180,.2)" stroke-width=".5" stroke-dasharray="4,8"/>
+              <line x1="360" y1="0" x2="360" y2="220" stroke="rgba(0,196,180,.2)" stroke-width=".5" stroke-dasharray="4,8"/>
+              <line x1="480" y1="0" x2="480" y2="220" stroke="rgba(0,196,180,.2)" stroke-width=".5" stroke-dasharray="4,8"/>
+              <!-- Abstract Jatim coastline shape -->
+              <path d="M30,80 Q90,50 180,65 Q250,80 320,55 Q390,30 440,60 Q490,85 550,70 Q580,80 600,75 L600,180 Q550,170 480,175 Q400,185 340,170 Q280,158 220,172 Q160,185 100,175 Q50,165 30,155 Z" fill="rgba(0,196,180,.06)" stroke="rgba(0,196,180,.25)" stroke-width="1.5"/>
+            </svg>
+            <!-- Hotspots -->
+            <div class="map-dot" style="top:38%;left:22%;" title="Surabaya">
+              <div class="map-dot-ring" style="position:absolute;inset:-6px;background:rgba(0,196,180,.2);animation-delay:0s;"></div>
+              <div class="map-dot-inner" style="width:14px;height:14px;background:var(--teal);border:3px solid rgba(255,255,255,.2);box-shadow:0 0 12px rgba(0,196,180,.8);"></div>
+              <div class="map-dot-label">Surabaya · Rp 12.5T</div>
+            </div>
+            <div class="map-dot" style="top:55%;left:45%;" title="Malang">
+              <div class="map-dot-ring" style="position:absolute;inset:-5px;background:rgba(245,158,11,.2);animation-delay:.5s;"></div>
+              <div class="map-dot-inner" style="width:11px;height:11px;background:#F59E0B;border:3px solid rgba(255,255,255,.2);box-shadow:0 0 10px rgba(245,158,11,.7);"></div>
+              <div class="map-dot-label">Malang · Rp 8.2T</div>
+            </div>
+            <div class="map-dot" style="top:28%;left:60%;" title="Jember">
+              <div class="map-dot-ring" style="position:absolute;inset:-4px;background:rgba(139,92,246,.2);animation-delay:1s;"></div>
+              <div class="map-dot-inner" style="width:10px;height:10px;background:#8B5CF6;border:3px solid rgba(255,255,255,.2);box-shadow:0 0 8px rgba(139,92,246,.7);"></div>
+              <div class="map-dot-label">Jember · Rp 5.8T</div>
+            </div>
+            <div class="map-dot" style="top:45%;left:75%;" title="Banyuwangi">
+              <div class="map-dot-ring" style="position:absolute;inset:-3px;background:rgba(59,130,246,.2);animation-delay:1.5s;"></div>
+              <div class="map-dot-inner" style="width:9px;height:9px;background:#3B82F6;border:2px solid rgba(255,255,255,.2);"></div>
+              <div class="map-dot-label">Banyuwangi · Rp 4.1T</div>
+            </div>
+            <div class="map-dot" style="top:62%;left:30%;" title="Mojokerto">
+              <div class="map-dot-ring" style="position:absolute;inset:-3px;background:rgba(16,185,129,.2);animation-delay:.8s;"></div>
+              <div class="map-dot-inner" style="width:8px;height:8px;background:#10B981;border:2px solid rgba(255,255,255,.2);"></div>
+              <div class="map-dot-label">Mojokerto · Rp 3.4T</div>
+            </div>
+          </div>
+
+          <div class="map-legend">
+            <div class="map-legend-item"><div class="map-legend-dot" style="background:var(--teal);box-shadow:0 0 6px rgba(0,196,180,.8);"></div>Kota Besar</div>
+            <div class="map-legend-item"><div class="map-legend-dot" style="background:#F59E0B;"></div>Kab. Prioritas</div>
+            <div class="map-legend-item"><div class="map-legend-dot" style="background:#8B5CF6;"></div>Proyek Aktif</div>
+          </div>
+        </div>
+
+        <!-- Donut Chart -->
+        <div class="card chart-card reveal">
+          <div class="chart-header">
+            <h3 class="chart-title">Distribusi Sektor Prioritas</h3>
+            <span class="badge badge-teal">2026</span>
+          </div>
+          <div class="donut-wrap">
+            <div style="position:relative;width:160px;height:160px;flex-shrink:0;">
+              <svg class="donut-svg" viewBox="0 0 160 160" style="width:160px;height:160px;transform:rotate(-90deg);">
+                <circle cx="80" cy="80" r="58" fill="none" stroke="#EEF2F7" stroke-width="18"/>
+                <!-- Segments (stroke-dasharray = % * circumference(364)) -->
+                <circle cx="80" cy="80" r="58" fill="none" stroke="#00C4B4" stroke-width="18" stroke-dasharray="116 248" stroke-dashoffset="0" stroke-linecap="round"/>
+                <circle cx="80" cy="80" r="58" fill="none" stroke="#3B82F6" stroke-width="18" stroke-dasharray="80 284" stroke-dashoffset="-116" stroke-linecap="round"/>
+                <circle cx="80" cy="80" r="58" fill="none" stroke="#F59E0B" stroke-width="18" stroke-dasharray="65 299" stroke-dashoffset="-196" stroke-linecap="round"/>
+                <circle cx="80" cy="80" r="58" fill="none" stroke="#8B5CF6" stroke-width="18" stroke-dasharray="58 306" stroke-dashoffset="-261" stroke-linecap="round"/>
+                <circle cx="80" cy="80" r="58" fill="none" stroke="#10B981" stroke-width="18" stroke-dasharray="45 319" stroke-dashoffset="-319" stroke-linecap="round"/>
+              </svg>
+              <div class="donut-center">
+                <div class="donut-center-val">87.4T</div>
+                <div class="donut-center-lbl">Total</div>
+              </div>
+            </div>
+            <div class="donut-legend" style="flex:1;">
+              <div class="donut-legend-item">
+                <div class="donut-legend-dot" style="background:#00C4B4;"></div>
+                <div style="flex:1;"><div class="donut-legend-name">Pendidikan</div><div class="donut-legend-val">31.8% · Rp 27.8T</div></div>
+              </div>
+              <div class="donut-legend-item">
+                <div class="donut-legend-dot" style="background:#3B82F6;"></div>
+                <div style="flex:1;"><div class="donut-legend-name">Kesehatan</div><div class="donut-legend-val">21.9% · Rp 19.1T</div></div>
+              </div>
+              <div class="donut-legend-item">
+                <div class="donut-legend-dot" style="background:#F59E0B;"></div>
+                <div style="flex:1;"><div class="donut-legend-name">Infrastruktur</div><div class="donut-legend-val">17.8% · Rp 15.6T</div></div>
+              </div>
+              <div class="donut-legend-item">
+                <div class="donut-legend-dot" style="background:#8B5CF6;"></div>
+                <div style="flex:1;"><div class="donut-legend-name">Pangan & Pertanian</div><div class="donut-legend-val">15.9% · Rp 13.9T</div></div>
+              </div>
+              <div class="donut-legend-item">
+                <div class="donut-legend-dot" style="background:#10B981;"></div>
+                <div style="flex:1;"><div class="donut-legend-name">Lingkungan & Lainnya</div><div class="donut-legend-val">12.4% · Rp 10.8T</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /left column -->
+
+      <!-- Right Sidebar -->
+      <div class="sidebar-stack">
+
+        <!-- Progress per Sektor -->
+        <div class="card reveal" style="padding:1.75rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;">
+            <h3 style="font-size:1rem;font-weight:800;color:var(--navy);">Realisasi Anggaran</h3>
+            <span class="badge badge-green">Live</span>
+          </div>
+          <div class="progress-list" id="progress-list"></div>
+        </div>
+
+        <!-- Live Audit Feed -->
+        <div class="card reveal delay-1" style="padding:1.75rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+            <h3 style="font-size:1rem;font-weight:800;color:var(--navy);">Live Audit Feed</h3>
+            <span class="badge badge-red badge-pulse">Live</span>
+          </div>
+          <div id="audit-feed" style="display:flex;flex-direction:column;gap:.9rem;"></div>
+          <button class="btn btn-outline btn-sm btn-full mt-2" onclick="navClick('audit', event)" style="margin-top:1.25rem;">Lihat Ledger Penuh</button>
+        </div>
+
+        <!-- Partisipasi Info -->
+        <div class="card reveal delay-2" style="padding:1.75rem;text-align:center;">
+          <div style="display:flex;justify-content:center;margin-bottom:.75rem;">
+            <div style="display:flex;">
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=1" style="width:2rem;height:2rem;border-radius:50%;border:2px solid #fff;background:var(--gray-2);margin-left:0;" alt="u"/>
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=2" style="width:2rem;height:2rem;border-radius:50%;border:2px solid #fff;background:var(--gray-2);margin-left:-.6rem;" alt="u"/>
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=3" style="width:2rem;height:2rem;border-radius:50%;border:2px solid #fff;background:var(--gray-2);margin-left:-.6rem;" alt="u"/>
+              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=4" style="width:2rem;height:2rem;border-radius:50%;border:2px solid #fff;background:var(--gray-2);margin-left:-.6rem;" alt="u"/>
+              <div style="width:2rem;height:2rem;border-radius:50%;background:var(--navy);border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800;color:#fff;margin-left:-.6rem;">+8K</div>
+            </div>
+          </div>
+          <p style="font-size:.8rem;font-weight:700;color:var(--gray-5);line-height:1.5;">Bergabung bersama <strong style="color:var(--navy);">8,241 warga Surabaya</strong> lainnya dalam mengawal pembangunan.</p>
+        </div>
+
+      </div><!-- /sidebar -->
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TRUST / TECH STACK SECTION
+============================================================ -->
+<section id="section-trust">
+  <div class="trust-bg-orb" style="width:40vw;height:40vw;background:radial-gradient(circle,rgba(0,196,180,.12) 0%,transparent 70%);top:-20%;right:-10%;"></div>
+  <div class="trust-bg-orb" style="width:30vw;height:30vw;background:radial-gradient(circle,rgba(59,130,246,.1) 0%,transparent 70%);bottom:-10%;left:-5%;"></div>
+  <div class="container">
+    <div class="trust-grid">
+      <div class="trust-metrics reveal">
+        <div class="trust-metric">
+          <div class="trust-metric-val" style="color:var(--teal);">98.7%</div>
+          <div class="trust-metric-lbl">Integritas Blockchain</div>
+          <div class="trust-metric-sub">Data tidak dapat dimanipulasi</div>
+        </div>
+        <div class="trust-metric">
+          <div class="trust-metric-val" style="color:var(--gold);">248K+</div>
+          <div class="trust-metric-lbl">Pengguna Aktif</div>
+          <div class="trust-metric-sub">Terverifikasi via Dukcapil</div>
+        </div>
+        <div class="trust-metric">
+          <div class="trust-metric-val">6.55</div>
+          <div class="trust-metric-lbl">Indeks TIK Nasional</div>
+          <div class="trust-metric-sub">BPS 2024 - Siap adopsi</div>
+        </div>
+        <div class="trust-metric">
+          <div class="trust-metric-val" style="color:#3B82F6;">38</div>
+          <div class="trust-metric-lbl">Kab/Kota Terhubung</div>
+          <div class="trust-metric-sub">Coverage Jawa Timur</div>
+        </div>
+      </div>
+
+      <div class="reveal delay-2">
+        <div class="trust-text-title">Dibangun di Atas <span class="accent">Fondasi Teknologi</span> yang Terpercaya</div>
+        <div class="trust-text-desc">GovSync mengintegrasikan ekosistem teknologi pemerintahan yang sudah ada dengan lapisan keamanan kriptografi kelas dunia — bukan pengganti, melainkan penguat.</div>
+        <div class="trust-tech-stack">
+          <div class="trust-tech-item">
+            <div class="trust-tech-icon" style="background:rgba(0,196,180,.15);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00C4B4" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div>
+              <div class="trust-tech-name">SIPD (Permendagri 70/2019)</div>
+              <div class="trust-tech-sub">Sistem Informasi Pemerintahan Daerah</div>
+            </div>
+            <div class="trust-tech-status"><span class="badge badge-green">Terintegrasi</span></div>
+          </div>
+          <div class="trust-tech-item">
+            <div class="trust-tech-icon" style="background:rgba(59,130,246,.15);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="trust-tech-name">Blockchain Cryptographic Hash</div>
+              <div class="trust-tech-sub">Immutable Audit Trail & Ledger</div>
+            </div>
+            <div class="trust-tech-status"><span class="badge badge-green">Aktif</span></div>
+          </div>
+          <div class="trust-tech-item">
+            <div class="trust-tech-icon" style="background:rgba(139,92,246,.15);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="trust-tech-name">API Dukcapil + Geo-Fencing</div>
+              <div class="trust-tech-sub">Asymmetric Access Control domisili KTP</div>
+            </div>
+            <div class="trust-tech-status"><span class="badge badge-green">Aktif</span></div>
+          </div>
+          <div class="trust-tech-item">
+            <div class="trust-tech-icon" style="background:rgba(245,158,11,.15);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+            </div>
+            <div>
+              <div class="trust-tech-name">Civic Rewards Engine</div>
+              <div class="trust-tech-sub">Gamifikasi berbasis Outcome Expectancy</div>
+            </div>
+            <div class="trust-tech-status"><span class="badge badge-amber">Beta</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     VOTING SECTION
+============================================================ -->
+<section id="section-voting">
+  <div class="container">
+    <div class="section-header-left">
+      <span class="badge badge-teal">Portal Partisipasi</span>
+      <h2 class="section-title mt-1">Proyek Strategis <span class="accent">Pilihan Rakyat</span></h2>
+      <p class="section-desc">Kurasi Bappeda — diselaraskan dengan SDGs. Berikan suara Anda untuk proyek yang paling berdampak di daerah Anda.</p>
+    </div>
+
+    <!-- Voting Filter -->
+    <div style="display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap;" class="reveal">
+      <button class="chart-tab active" onclick="filterProjects(this,'semua')">Semua</button>
+      <button class="chart-tab" onclick="filterProjects(this,'kesehatan')">Kesehatan</button>
+      <button class="chart-tab" onclick="filterProjects(this,'pendidikan')">Pendidikan</button>
+      <button class="chart-tab" onclick="filterProjects(this,'infrastruktur')">Infrastruktur</button>
+      <button class="chart-tab" onclick="filterProjects(this,'pertanian')">Pertanian</button>
+    </div>
+
+    <div class="voting-grid" id="voting-grid">
+      <!-- Dynamically rendered by JS -->
+    </div>
+
+    <div style="text-align:center;margin-top:2.5rem;" class="reveal">
+      <button class="btn btn-outline btn-lg" onclick="navClick('audit', event)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Verifikasi Voting di Audit Trail
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PROFIL & REWARDS SECTION
+============================================================ -->
+<section id="section-profile">
+  <div class="container">
+    <div class="section-header-left">
+      <span class="badge badge-gold">Profil Warga</span>
+      <h2 class="section-title mt-1">Identitas & <span class="accent">Civic Rewards</span></h2>
+      <p class="section-desc">Partisipasi Anda adalah investasi — setiap suara menghasilkan poin yang membukakan akses layanan publik premium.</p>
+    </div>
+
+    <div class="profile-grid">
+      <!-- Profile Card -->
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="card reveal">
+          <div class="profile-card-banner">
+            <div class="profile-card-banner-orb" style="width:6rem;height:6rem;top:-2rem;right:-1rem;opacity:.2;"></div>
+            <div class="profile-card-banner-orb" style="width:3rem;height:3rem;bottom:.5rem;left:2rem;opacity:.15;"></div>
+          </div>
+          <div class="profile-card-body">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar-ring">
+                <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Kaka&backgroundColor=e2e8f0" alt="Kaka Dimas" />
+              </div>
+              <div class="profile-level">
+                <div class="profile-level-text">LVL</div>
+                <div class="profile-level-num">12</div>
+              </div>
+            </div>
+            <div class="profile-name">Kaka Dimas Soehendra Putra</div>
+            <div style="display:flex;align-items:center;gap:.75rem;margin-top:.4rem;margin-bottom:.75rem;flex-wrap:wrap;">
+              <div class="profile-nik">NIK: 3578****1234</div>
+              <div class="profile-verified">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                Terverifikasi Dukcapil
+              </div>
+            </div>
+            <div class="profile-nik" style="margin-bottom:1rem;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--gray-4);"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Wonokromo, Surabaya, Jawa Timur
+            </div>
+            <hr class="profile-divider"/>
+            <div class="profile-stat-grid">
+              <div class="profile-stat">
+                <div class="profile-stat-val">38</div>
+                <div class="profile-stat-lbl">Vote</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-val" style="color:var(--teal);">1,850</div>
+                <div class="profile-stat-lbl">Poin</div>
+              </div>
+              <div class="profile-stat">
+                <div class="profile-stat-val" style="color:var(--gold);">Emas</div>
+                <div class="profile-stat-lbl">Tier</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NIK Verification Card -->
+        <div class="card reveal delay-1" style="padding:1.5rem;">
+          <div style="font-size:.85rem;font-weight:800;color:var(--navy);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+            Verifikasi KTP Digital
+          </div>
+          <div class="nik-card">
+            <div class="nik-status">
+              <div class="nik-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+              </div>
+              <div>
+                <div class="nik-label">Status Aktif</div>
+                <div class="nik-sub">Terautentikasi via Dukcapil API</div>
+              </div>
+            </div>
+            <div style="margin-top:.75rem;">
+              <div style="font-size:.62rem;font-weight:700;color:var(--gray-4);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.08em;">Nomor Induk Kependudukan</div>
+              <div class="nik-value">3578 •••• •••• 1234</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem;">
+            <div style="background:rgba(0,196,180,.06);border:1px solid rgba(0,196,180,.15);border-radius:1rem;padding:.85rem;text-align:center;">
+              <div style="font-size:.65rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;">Hak Pantau</div>
+              <div style="font-size:.85rem;font-weight:800;color:var(--navy);margin-top:.2rem;">Nasional</div>
+            </div>
+            <div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:1rem;padding:.85rem;text-align:center;">
+              <div style="font-size:.65rem;font-weight:700;color:#3B82F6;text-transform:uppercase;letter-spacing:.08em;">Hak Suara</div>
+              <div style="font-size:.85rem;font-weight:800;color:var(--navy);margin-top:.2rem;">Surabaya</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Rewards + Activity -->
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <!-- Rewards Card -->
+        <div class="rewards-card reveal">
+          <div class="rewards-card-header">
+            <div class="rewards-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF77" stroke-width="2.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+              Civic Rewards
+            </div>
+            <span class="badge badge-gold">Platinum</span>
+          </div>
+          <div class="rewards-total">
+            <div class="rewards-total-val">1,850</div>
+            <div class="rewards-total-lbl">Poin Terkumpul</div>
+          </div>
+          <div class="rewards-tier">
+            <div style="display:flex;justify-content:space-between;font-size:.68rem;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:.5rem;">
+              <span>Warga Emas</span><span>Warga Berlian (2000 pts)</span>
+            </div>
+            <div class="rewards-progress-bg">
+              <div class="rewards-progress-fill" style="width:85%;"></div>
+            </div>
+            <div class="rewards-tier-text" style="margin-top:.75rem;">Butuh <strong>150 poin lagi</strong> untuk membuka akses <strong>Antrean Prioritas Digital</strong> di Mal Pelayanan Publik kota Surabaya.</div>
+          </div>
+          <div class="rewards-cta">
+            <button class="btn btn-teal btn-full" onclick="showToast('reward')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+              Klaim Keuntungan
+            </button>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="card reveal delay-1" style="padding:1.5rem;">
+          <div style="font-size:.9rem;font-weight:800;color:var(--navy);margin-bottom:1.1rem;">Badge Pencapaian</div>
+          <div class="rewards-badges-grid">
+            <div class="rewards-badge" title="Pemilih Pertama">
+              <div class="rewards-badge-icon">🗳️</div>
+              <div class="rewards-badge-name">Pemilih Perdana</div>
+              <div class="rewards-badge-pts">+50 pts</div>
+            </div>
+            <div class="rewards-badge" title="Super Aktif">
+              <div class="rewards-badge-icon">⚡</div>
+              <div class="rewards-badge-name">Super Aktif</div>
+              <div class="rewards-badge-pts">+200 pts</div>
+            </div>
+            <div class="rewards-badge" title="Guardian">
+              <div class="rewards-badge-icon">🛡️</div>
+              <div class="rewards-badge-name">Penjaga Ledger</div>
+              <div class="rewards-badge-pts">+100 pts</div>
+            </div>
+            <div class="rewards-badge locked" title="Belum terbuka">
+              <div class="rewards-badge-icon">👑</div>
+              <div class="rewards-badge-name">Warga Berlian</div>
+              <div class="rewards-badge-pts">🔒 Terkunci</div>
+            </div>
+            <div class="rewards-badge" title="Pengawal Anggaran">
+              <div class="rewards-badge-icon">📊</div>
+              <div class="rewards-badge-name">Pengawal Dana</div>
+              <div class="rewards-badge-pts">+75 pts</div>
+            </div>
+            <div class="rewards-badge" title="Komunitas">
+              <div class="rewards-badge-icon">🤝</div>
+              <div class="rewards-badge-name">Warga Peduli</div>
+              <div class="rewards-badge-pts">+60 pts</div>
+            </div>
+            <div class="rewards-badge locked" title="Belum terbuka">
+              <div class="rewards-badge-icon">🏆</div>
+              <div class="rewards-badge-name">Pahlawan SDG</div>
+              <div class="rewards-badge-pts">🔒 Terkunci</div>
+            </div>
+            <div class="rewards-badge locked" title="Belum terbuka">
+              <div class="rewards-badge-icon">🌟</div>
+              <div class="rewards-badge-name">Elite 2045</div>
+              <div class="rewards-badge-pts">🔒 Terkunci</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card activity-card reveal delay-2">
+          <div class="activity-header">
+            <div class="activity-title">Riwayat Partisipasi</div>
+            <span class="badge badge-navy">38 Aktivitas</span>
+          </div>
+          <div class="activity-list" id="activity-list"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     AUDIT TRAIL SECTION
+============================================================ -->
+<section id="section-audit">
+  <div class="container">
+    <div class="section-header-left">
+      <span class="badge badge-purple">Audit Trail</span>
+      <h2 class="section-title mt-1">Ledger <span class="accent">Blockchain Terbuka</span></h2>
+      <p class="section-desc">Transparansi absolut — setiap transaksi anggaran dan voting tercatat permanen di blockchain. Siapapun dapat memverifikasi integritas data.</p>
+    </div>
+
+    <div class="audit-grid">
+      <!-- Audit Table -->
+      <div class="card audit-table-card reveal">
+        <div class="audit-table-header">
+          <h3 class="audit-table-title">Log Transaksi Terbaru</h3>
+          <div class="audit-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="audit-search-input" placeholder="Cari hash atau event..." oninput="filterAudit(this.value)"/>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="audit-table" id="audit-table">
+            <thead>
+              <tr>
+                <th>Hash</th>
+                <th>Event</th>
+                <th>Aktor</th>
+                <th>Waktu</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody">
+              <!-- JS generated -->
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--gray-2);">
+          <span style="font-size:.72rem;font-weight:700;color:var(--gray-4);" id="audit-count">Menampilkan 10 dari 84,219 entri</span>
+          <div style="display:flex;gap:.5rem;">
+            <button class="btn btn-outline btn-sm">← Sebelumnya</button>
+            <button class="btn btn-outline btn-sm">Selanjutnya →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar: Integrity + Block Explorer -->
+      <div style="display:flex;flex-direction:column;gap:1.4rem;">
+        <!-- Integrity Score -->
+        <div class="integrity-card reveal delay-1">
+          <div class="integrity-header">
+            <div class="integrity-title">Skor Integritas Blockchain</div>
+            <div class="integrity-sub">Diperbarui setiap 30 detik</div>
+          </div>
+          <div class="integrity-score">
+            <div class="integrity-score-ring">
+              <svg viewBox="0 0 160 160">
+                <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/>
+                <circle cx="80" cy="80" r="64" fill="none" stroke="url(#ring-grad)" stroke-width="12"
+                  stroke-dasharray="396 6" stroke-dashoffset="0" stroke-linecap="round"/>
+                <defs>
+                  <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00C4B4"/>
+                    <stop offset="100%" stop-color="#00E5D3"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="integrity-score-num">
+                98.7<span class="integrity-score-pct">%</span>
+              </div>
+            </div>
+            <div class="integrity-score-label" style="color:rgba(255,255,255,.4);">Integritas Ledger Terkini</div>
+          </div>
+          <div class="integrity-checks">
+            <div class="integrity-check">
+              <div class="integrity-check-icon" style="background:rgba(16,185,129,.15);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+              </div>
+              <div class="integrity-check-text">
+                <div class="integrity-check-name">Cryptographic Hash</div>
+                <div class="integrity-check-sub">SHA-256 per blok</div>
+              </div>
+              <div class="integrity-check-status">Valid</div>
+            </div>
+            <div class="integrity-check">
+              <div class="integrity-check-icon" style="background:rgba(16,185,129,.15);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+              </div>
+              <div class="integrity-check-text">
+                <div class="integrity-check-name">Consensus Protocol</div>
+                <div class="integrity-check-sub">PoA — 38 validator node</div>
+              </div>
+              <div class="integrity-check-status">Aktif</div>
+            </div>
+            <div class="integrity-check">
+              <div class="integrity-check-icon" style="background:rgba(16,185,129,.15);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+              </div>
+              <div class="integrity-check-text">
+                <div class="integrity-check-name">Anomaly Detection</div>
+                <div class="integrity-check-sub">Real-time alert ke BPK & KPK</div>
+              </div>
+              <div class="integrity-check-status">Jaga</div>
+            </div>
+            <div class="integrity-check">
+              <div class="integrity-check-icon" style="background:rgba(59,130,246,.15);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div class="integrity-check-text">
+                <div class="integrity-check-name">Geo-Fencing Gate</div>
+                <div class="integrity-check-sub">Asymmetric Access Control</div>
+              </div>
+              <div class="integrity-check-status" style="color:var(--gold);">Terkunci</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Block Explorer -->
+        <div class="card reveal delay-2" style="padding:1.75rem;">
+          <div style="font-size:1rem;font-weight:800;color:var(--navy);margin-bottom:1.4rem;display:flex;align-items:center;gap:.5rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            Block Explorer
+          </div>
+          <div class="block-chain" id="block-chain"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CTA SECTION
+============================================================ -->
+<section id="section-cta" style="padding:6rem 0;background:var(--bg);">
+  <div class="container">
+    <div class="cta-card reveal">
+      <div class="cta-card-orb" style="width:40%;height:80%;background:radial-gradient(circle,rgba(0,196,180,.2) 0%,transparent 70%);top:-20%;right:-10%;"></div>
+      <div class="cta-card-orb" style="width:30%;height:60%;background:radial-gradient(circle,rgba(212,175,119,.15) 0%,transparent 70%);bottom:-10%;left:-5%;"></div>
+      <div style="position:relative;z-index:2;">
+        <span class="badge badge-teal" style="margin-bottom:1.25rem;display:inline-flex;">Indonesia Emas 2045</span>
+        <h2 class="cta-title">Mulai Kawal <span class="accent">Pembangunan</span><br/>Daerahmu Hari Ini</h2>
+        <p class="cta-desc">Verifikasi NIK Anda, berikan suara untuk proyek terbaik, dan raih Civic Rewards — bersama kita wujudkan SDG 16 dan Asta Cita ke-7.</p>
+        <div class="cta-actions">
+          <button class="btn btn-teal btn-lg" onclick="navClick('voting', event)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            Mulai Voting
+          </button>
+          <button class="btn btn-ghost btn-lg" onclick="navClick('anggaran', event)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Lihat Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.85rem;">
+          <div style="width:2.4rem;height:2.4rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:.7rem;display:flex;align-items:center;justify-content:center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C4B4" stroke-width="2.5"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
+          </div>
+          <div>
+            <div style="font-size:1.1rem;font-weight:900;color:#fff;letter-spacing:-.03em;">GovSync</div>
+            <div style="font-size:.58rem;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.15em;text-transform:uppercase;">Digital Sovereignty 2045</div>
+          </div>
+        </div>
+        <div class="footer-brand-desc">Platform GovTech participatory budgeting berbasis blockchain untuk akselerasi tata kelola birokrasi Indonesia menuju Indonesia Emas 2045.</div>
+        <div style="display:flex;align-items:center;gap:.5rem;margin-top:1rem;">
+          <span style="font-size:.65rem;font-weight:700;color:rgba(255,255,255,.3);">Diajukan ke:</span>
+          <span class="badge" style="background:rgba(212,175,119,.12);color:var(--gold);font-size:.55rem;">SEMAR Essay Competition FIM 2026</span>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Platform</div>
+        <ul class="footer-links">
+          <li><a href="#section-dashboard" onclick="navClick('anggaran',event)">Dashboard Anggaran</a></li>
+          <li><a href="#section-voting"    onclick="navClick('voting',event)">Portal Voting</a></li>
+          <li><a href="#section-profile"   onclick="navClick('profil',event)">Civic Rewards</a></li>
+          <li><a href="#section-audit"     onclick="navClick('audit',event)">Audit Trail Blockchain</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Regulasi</div>
+        <ul class="footer-links">
+          <li><a href="#">Permendagri 70/2019</a></li>
+          <li><a href="#">SDG 16 — Kelembagaan</a></li>
+          <li><a href="#">Asta Cita ke-7</a></li>
+          <li><a href="#">Visi Indonesia Digital 2045</a></li>
+          <li><a href="#">IPK Transparency Intl.</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Tim Pengembang</div>
+        <ul class="footer-links">
+          <li><a href="#">Nindya Aliyah M. — Akuntansi</a></li>
+          <li><a href="#">Icha Leona A. — Sistem Info</a></li>
+          <li><a href="#">Kaka Dimas S.P. — Sistem Info</a></li>
+          <li style="margin-top:.5rem;"><a href="#">UPN Veteran Jatim</a></li>
+          <li><a href="#">Surabaya · 2026/2027</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 GovSync Indonesia. Hak Cipta Dilindungi. Dibuat untuk Kompetisi Ilmiah.</div>
+      <div class="footer-sdg">
+        <div class="sdg-badge">SDG 16</div>
+        <div class="sdg-badge">Asta Cita 7</div>
+        <div class="sdg-badge">ID Emas 2045</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     VOTE CONFIRMATION MODAL
+============================================================ -->
+<div class="modal-overlay" id="vote-modal">
+  <div class="modal">
+    <button class="modal-close-btn" onclick="closeModal()">✕</button>
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+    </div>
+    <h2 class="modal-title">Konfirmasi Hak Suara</h2>
+    <p class="modal-desc">Anda akan memberikan suara untuk proyek berikut. Voting dikunci oleh geo-fencing domisili KTP Anda dan tercatat permanen di blockchain.</p>
+    <div class="modal-project">
+      <div class="modal-project-title" id="modal-project-title">—</div>
+      <div class="modal-project-sub" id="modal-project-sub">—</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.6rem;padding:.75rem 1rem;background:rgba(0,196,180,.06);border:1px solid rgba(0,196,180,.15);border-radius:1rem;margin-bottom:1.5rem;font-size:.75rem;font-weight:600;color:var(--gray-5);">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Voting Anda akan dikunci dengan cryptographic hash dan tidak dapat diubah setelah dikonfirmasi.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-full" onclick="closeModal()">Batal</button>
+      <button class="btn btn-teal btn-full" onclick="confirmVote()" id="confirm-vote-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        Konfirmasi Vote
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOAST NOTIFICATION
+============================================================ -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toast-icon"></div>
+  <div>
+    <div class="toast-title" id="toast-title"></div>
+    <div class="toast-msg" id="toast-msg"></div>
+  </div>
+  <button class="toast-close" onclick="hideToast()">✕</button>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+  /* ========================
+     DATA
+  ========================= */
+  const projects = [
+    { id:1, category:'kesehatan', badge:'Kesehatan', badgeClass:'badge-blue', glow:'rgba(59,130,246,.06)', color:'#3B82F6', days:2, daysClass:'urgent', title:'Pembangunan RS Pusat Spesialis Surabaya Selatan', loc:'Kec. Wonokromo, Surabaya', budget:'Rp 250 Miliar', support:84, voters:['1','2','3','4'], voterCount:'12,847', voted:false },
+    { id:2, category:'pertanian', badge:'Pertanian', badgeClass:'badge-amber', glow:'rgba(245,158,11,.06)', color:'var(--amber)', days:5, daysClass:'active', title:'Smart Irrigation & Drone Farm Jatim Makmur', loc:'Kawasan Agropolitan Jatim', budget:'Rp 85.5 Miliar', support:62, voters:['5','6','7'], voterCount:'8,219', voted:false },
+    { id:3, category:'pendidikan', badge:'Pendidikan', badgeClass:'badge-teal', glow:'rgba(0,196,180,.06)', color:'var(--teal)', days:7, daysClass:'normal', title:'Digitalisasi 500 Sekolah Dasar Kabupaten Terpencil', loc:'Kab. Bondowoso & Situbondo', budget:'Rp 120 Miliar', support:91, voters:['8','9','1','2'], voterCount:'21,334', voted:false },
+    { id:4, category:'infrastruktur', badge:'Infrastruktur', badgeClass:'badge-purple', glow:'rgba(139,92,246,.06)', color:'#8B5CF6', days:3, daysClass:'urgent', title:'Revitalisasi Jembatan Kalianak & Akses Pelabuhan', loc:'Surabaya Utara — Industri', budget:'Rp 390 Miliar', support:58, voters:['3','4','5'], voterCount:'9,102', voted:false },
+    { id:5, category:'kesehatan', badge:'Kesehatan', badgeClass:'badge-green', glow:'rgba(16,185,129,.06)', color:'#10B981', days:10, daysClass:'normal', title:'Posyandu Digital & Telemedicine Pedesaan Jatim', loc:'38 Kab/Kota Jawa Timur', budget:'Rp 55 Miliar', support:77, voters:['6','7','8','3'], voterCount:'15,608', voted:false },
+    { id:6, category:'infrastruktur', badge:'Infrastruktur', badgeClass:'badge-purple', glow:'rgba(212,175,119,.06)', color:'var(--gold)', days:14, daysClass:'normal', title:'Pengembangan Transportasi BRT Surabaya–Sidoarjo', loc:'Koridor Metropolitan Gerbangkertosusila', budget:'Rp 475 Miliar', support:73, voters:['1','9','6'], voterCount:'11,950', voted:false },
+  ];
+
+  const auditData = [
+    { hash:'0x8Fa3...c120', event:'Vote Terkunci ke Ledger', actor:'Kaka Dimas S. (NIK:3578****)', time:'2026-04-21 13:44:02', status:'Sukses', statusClass:'badge-teal' },
+    { hash:'0x3Bd9...f884', event:'Anggaran Q2 Diverifikasi', actor:'SIPD API Gateway', time:'2026-04-21 13:30:15', status:'Sukses', statusClass:'badge-green' },
+    { hash:'0x1Ac4...a217', event:'Akses Ditolak — Geo-Fence', actor:'Entitas Tidak Dikenal', time:'2026-04-21 12:55:41', status:'Ditolak', statusClass:'badge-red' },
+    { hash:'0x7Ef2...b930', event:'Proyek Baru Dikurasi Bappeda', actor:'Bappeda Jatim (Admin)', time:'2026-04-21 11:20:07', status:'Sukses', statusClass:'badge-blue' },
+    { hash:'0x5Ab1...d654', event:'Vote Terkunci ke Ledger', actor:'Nindy A.M. (NIK:3578****)', time:'2026-04-21 10:45:33', status:'Sukses', statusClass:'badge-teal' },
+    { hash:'0x2Fc8...e391', event:'Sinkronisasi Data SIPD', actor:'SIPD Autobot v2.1', time:'2026-04-21 09:00:00', status:'Sukses', statusClass:'badge-green' },
+    { hash:'0x9Dc3...7761', event:'NIK Berhasil Diverifikasi', actor:'Icha Leona A. (Dukcapil)', time:'2026-04-21 08:15:22', status:'Sukses', statusClass:'badge-teal' },
+    { hash:'0x4Ea7...2244', event:'Anomali Terdeteksi — Alert', actor:'Anomaly Detection System', time:'2026-04-20 23:59:01', status:'Alert', statusClass:'badge-amber' },
+    { hash:'0x6Gb5...9988', event:'Blok #84,219 Ditambahkan', actor:'Consensus Node #7', time:'2026-04-20 22:30:45', status:'Sukses', statusClass:'badge-green' },
+    { hash:'0x0Hd1...5567', event:'Vote Terkunci ke Ledger', actor:'Warga: Ahmad F. (NIK:357****)', time:'2026-04-20 21:14:09', status:'Sukses', statusClass:'badge-teal' },
+  ];
+
+  const sectors = [
+    { name:'Pendidikan', pct:92, color:'var(--teal)' },
+    { name:'Kesehatan', pct:78, color:'#3B82F6' },
+    { name:'Infrastruktur', pct:65, color:'#8B5CF6' },
+    { name:'Pertanian', pct:83, color:'var(--amber)' },
+    { name:'Lingkungan', pct:57, color:'#10B981' },
+  ];
+
+  const auditFeedItems = [
+    { icon:'🔒', label:'Blockchain Sync', msg:'12 Voting baru terkunci di Ledger 0x8F...', time:'1m' },
+    { icon:'✅', label:'SIPD Verified', msg:'Data Anggaran Q2 Jatim Terverifikasi', time:'12m' },
+    { icon:'🚨', label:'Security Guard', msg:'Akses ditolak: Lokasi di luar geo-fencing', time:'1j' },
+    { icon:'🏆', label:'Reward Claimed', msg:'Antrean Prioritas diklaim 3 warga baru', time:'2j' },
+  ];
+
+  const activities = [
+    { icon:'🗳️', color:'rgba(0,196,180,.1)', label:'Memberikan suara', sub:'RS Surabaya Selatan · Kes.', pts:'+25 pts' },
+    { icon:'👁️', color:'rgba(59,130,246,.1)', label:'Memantau anggaran', sub:'Dashboard Q2 · 45 menit', pts:'+5 pts' },
+    { icon:'🗳️', color:'rgba(0,196,180,.1)', label:'Memberikan suara', sub:'Smart Irrigation Jatim · Per.', pts:'+25 pts' },
+    { icon:'🎖️', color:'rgba(212,175,119,.1)', label:'Badge Diraih', sub:'Super Aktif — 10 voting berturut', pts:'+200 pts' },
+    { icon:'🗳️', color:'rgba(0,196,180,.1)', label:'Memberikan suara', sub:'Digitalisasi SD Terpencil', pts:'+25 pts' },
+    { icon:'🔍', color:'rgba(139,92,246,.1)', label:'Audit Trail Dipantau', sub:'Blok #84,219 diverifikasi', pts:'+10 pts' },
+  ];
+
+  const blocks = [
+    { id:'#84,219', event:'Vote Lock — RS Surabaya', meta:'Hash: 0x8Fa3...c120', time:'13:44 WIB' },
+    { id:'#84,218', event:'SIPD Sync — Q2 Data', meta:'Hash: 0x3Bd9...f884', time:'13:30 WIB' },
+    { id:'#84,217', event:'Geo-Fence Rejected', meta:'Hash: 0x1Ac4...a217', time:'12:55 WIB' },
+    { id:'#84,216', event:'Kurasi Proyek Bappeda', meta:'Hash: 0x7Ef2...b930', time:'11:20 WIB' },
+  ];
+
+  /* ========================
+     RENDER FUNCTIONS
+  ========================= */
+
+  function renderBarChart() {
+    const data = [
+      { lbl:'Jan', a:72, b:80 }, { lbl:'Feb', a:65, b:75 }, { lbl:'Mar', a:80, b:85 },
+      { lbl:'Apr', a:88, b:90 }, { lbl:'Mei', a:76, b:82 }, { lbl:'Jun', a:91, b:92 },
+      { lbl:'Jul', a:84, b:88 }, { lbl:'Agu', a:79, b:85 }, { lbl:'Sep', a:93, b:90 },
+      { lbl:'Okt', a:87, b:91 }, { lbl:'Nov', a:95, b:93 }, { lbl:'Des', a:98, b:95 },
+    ];
+    const el = document.getElementById('bar-chart');
+    if (!el) return;
+    el.innerHTML = data.map(d => `
+      <div class="bar-group">
+        <div class="bar-wrap">
+          <div class="bar bar-a" style="height:0%" data-h="${d.a}">
+            <div class="bar-tooltip">Realisasi: ${d.a}%</div>
+          </div>
+          <div class="bar bar-b" style="height:0%;opacity:.6" data-h="${d.b}">
+            <div class="bar-tooltip">Target: ${d.b}%</div>
+          </div>
+        </div>
+        <div class="bar-lbl">${d.lbl}</div>
+      </div>
+    `).join('');
+    setTimeout(() => {
+      el.querySelectorAll('.bar').forEach(b => {
+        b.style.transition = 'height .9s cubic-bezier(.22,1,.36,1)';
+        b.style.height = b.dataset.h + '%';
+      });
+    }, 300);
+  }
+
+  function renderProgressList() {
+    const el = document.getElementById('progress-list');
+    if (!el) return;
+    el.innerHTML = sectors.map(s => `
+      <div class="progress-item">
+        <div class="progress-meta">
+          <div class="progress-name">${s.name}</div>
+          <div class="progress-pct" style="--c:${s.color}">${s.pct}%</div>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:0%;--c:${s.color}" data-w="${s.pct}%"></div>
+        </div>
+      </div>
+    `).join('');
+    setTimeout(() => {
+      el.querySelectorAll('.progress-bar-fill').forEach(b => {
+        b.style.transition = 'width 1.2s cubic-bezier(.22,1,.36,1)';
+        b.style.width = b.dataset.w;
+      });
+    }, 400);
+  }
+
+  function renderAuditFeed() {
+    const el = document.getElementById('audit-feed');
+    if (!el) return;
+    el.innerHTML = auditFeedItems.map(i => `
+      <div style="display:flex;gap:.75rem;align-items:flex-start;">
+        <div style="width:2.2rem;height:2.2rem;background:var(--gray-1);border-radius:.7rem;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;">${i.icon}</div>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:.2rem;">
+            <span style="font-size:.65rem;font-weight:800;color:var(--gray-4);text-transform:uppercase;letter-spacing:.08em;">${i.label}</span>
+            <span style="font-size:.62rem;font-weight:700;color:var(--gray-3);">${i.time} lalu</span>
+          </div>
+          <div style="font-size:.77rem;font-weight:700;color:var(--navy);line-height:1.4;">${i.msg}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  let activeFilter = 'semua';
+  function renderVoting(filter) {
+    const el = document.getElementById('voting-grid');
+    if (!el) return;
+    const filtered = filter === 'semua' ? projects : projects.filter(p => p.category === filter);
+    el.innerHTML = filtered.map(p => `
+      <div class="project-card ${p.voted ? 'voted' : ''} reveal" id="proj-card-${p.id}" data-category="${p.category}">
+        <div class="project-card-glow" style="--glow:${p.glow};"></div>
+        <div class="project-card-top">
+          <span class="badge ${p.badgeClass}">${p.badge}</span>
+          <div class="project-days ${p.daysClass}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${p.days} Hari Tersisa
+          </div>
+        </div>
+        <div class="project-title">${p.title}</div>
+        <div class="project-loc">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${p.loc}
+        </div>
+        <div class="project-budget">
+          <div class="project-budget-lbl">Alokasi Anggaran</div>
+          <div class="project-budget-val">${p.budget}</div>
+        </div>
+        <div class="project-support">
+          <div class="project-support-meta">
+            <div class="project-support-lbl">Dukungan Publik</div>
+            <div class="project-support-pct" style="--c:${p.color}">${p.support}%</div>
+          </div>
+          <div class="project-bar-bg">
+            <div class="project-bar-fill" style="width:0%;--c:${p.color}" data-w="${p.support}%"></div>
+          </div>
+        </div>
+        <div class="project-voters">
+          <div class="voter-avatars">
+            ${p.voters.map(v => `<img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${v}" class="voter-avatar" alt="voter"/>`).join('')}
+          </div>
+          <div class="voter-count">${p.voterCount} suara terkumpul</div>
+        </div>
+        ${p.voted
+          ? `<div class="vote-btn-voted">✓ Suara Anda Telah Terkunci di Blockchain</div>`
+          : `<div class="vote-btn-wrap">
+               <button class="btn btn-primary btn-full" onclick="openVoteModal(${p.id})">
+                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                 Beri Hak Suara
+               </button>
+               <button class="btn btn-outline btn-icon" title="Detail proyek">
+                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+               </button>
+             </div>`
+        }
+      </div>
+    `).join('');
+    // Animate bars after render
+    setTimeout(() => {
+      el.querySelectorAll('.project-bar-fill').forEach(b => {
+        b.style.transition = 'width 1.2s cubic-bezier(.22,1,.36,1)';
+        b.style.width = b.dataset.w;
+      });
+      el.querySelectorAll('.reveal').forEach(r => {
+        setTimeout(() => r.classList.add('visible'), 50);
+      });
+    }, 100);
+  }
+
+  function filterProjects(btn, filter) {
+    document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = filter;
+    renderVoting(filter);
+  }
+
+  function renderActivityList() {
+    const el = document.getElementById('activity-list');
+    if (!el) return;
+    el.innerHTML = activities.map(a => `
+      <div class="activity-item">
+        <div class="activity-icon" style="background:${a.color};">
+          <span style="font-size:.9rem;">${a.icon}</span>
+        </div>
+        <div class="activity-content">
+          <div class="activity-title-item">${a.label}</div>
+          <div class="activity-meta">${a.sub}</div>
+        </div>
+        <div class="activity-pts">${a.pts}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderAuditTable(data) {
+    const tbody = document.getElementById('audit-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = data.map(r => `
+      <tr>
+        <td><span class="audit-hash">${r.hash}</span></td>
+        <td><div class="audit-event">${r.event}</div></td>
+        <td><div class="audit-actor">${r.actor}</div></td>
+        <td><div class="audit-time">${r.time}</div></td>
+        <td><span class="audit-status-badge badge ${r.statusClass}">${r.status}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  function filterAudit(q) {
+    const f = q.toLowerCase();
+    const filtered = f ? auditData.filter(r => r.hash.toLowerCase().includes(f) || r.event.toLowerCase().includes(f) || r.actor.toLowerCase().includes(f)) : auditData;
+    renderAuditTable(filtered);
+    const cnt = document.getElementById('audit-count');
+    if (cnt) cnt.textContent = `Menampilkan ${filtered.length} dari 84,219 entri`;
+  }
+
+  function renderBlockChain() {
+    const el = document.getElementById('block-chain');
+    if (!el) return;
+    el.innerHTML = blocks.map(b => `
+      <div class="block-item">
+        <div class="block-line-wrap">
+          <div class="block-circle"></div>
+          <div class="block-line"></div>
+        </div>
+        <div class="block-content">
+          <div class="block-id">Blok ${b.id}</div>
+          <div class="block-event">${b.event}</div>
+          <div class="block-meta">${b.time}</div>
+          <div class="block-hash">${b.meta}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* ========================
+     MODAL & VOTE
+  ========================= */
+  let currentVoteId = null;
+
+  function openVoteModal(id) {
+    currentVoteId = id;
+    const p = projects.find(x => x.id === id);
+    document.getElementById('modal-project-title').textContent = p.title;
+    document.getElementById('modal-project-sub').textContent = p.loc + ' · ' + p.budget;
+    document.getElementById('vote-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('vote-modal').classList.remove('open');
+    currentVoteId = null;
+  }
+
+  function confirmVote() {
+    if (!currentVoteId) return;
+    const btn = document.getElementById('confirm-vote-btn');
+    btn.innerHTML = '<span style="display:inline-block;animation:spin .7s linear infinite;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;width:14px;height:14px;"></span> Mengunci...';
+    btn.disabled = true;
+    setTimeout(() => {
+      const p = projects.find(x => x.id === currentVoteId);
+      if (p) { p.voted = true; p.support = Math.min(100, p.support + 1); }
+      closeModal();
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg> Konfirmasi Vote';
+      btn.disabled = false;
+      renderVoting(activeFilter);
+      showToast('vote');
+    }, 1800);
+  }
+
+  /* ========================
+     TOAST
+  ========================= */
+  const toastConfigs = {
+    vote: {
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>`,
+      bg: 'rgba(16,185,129,.1)', title: 'Suara Terkunci!', msg: 'Vote Anda tercatat di blockchain (+25 pts)'
+    },
+    reward: {
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF77" stroke-width="2.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>`,
+      bg: 'rgba(212,175,119,.1)', title: 'Reward Diklaim!', msg: 'Antrean Prioritas berhasil diaktifkan'
+    },
+  };
+
+  let toastTimer = null;
+  function showToast(type) {
+    const cfg = toastConfigs[type];
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').innerHTML = cfg.icon;
+    document.getElementById('toast-icon').style.background = cfg.bg;
+    document.getElementById('toast-title').textContent = cfg.title;
+    document.getElementById('toast-msg').textContent = cfg.msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 4000);
+  }
+
+  function hideToast() {
+    document.getElementById('toast').classList.remove('show');
+  }
+
+  /* ========================
+     NAVIGATION
+  ========================= */
+  function navClick(section, e) {
+    if (e) e.preventDefault();
+    const map = { beranda: 'section-hero', anggaran: 'section-dashboard', voting: 'section-voting', profil: 'section-profile', audit: 'section-audit' };
+    const target = document.getElementById(map[section]);
+    if (target) {
+      const offset = 80;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+    // Update active nav
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    const navEl = document.getElementById('nav-' + section);
+    if (navEl) navEl.classList.add('active');
+  }
+
+  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  /* ========================
+     MOBILE MENU
+  ========================= */
+  document.getElementById('hamburger-btn').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.add('open');
+  });
+  document.getElementById('mobile-close').addEventListener('click', closeMobileMenu);
+  function closeMobileMenu() { document.getElementById('mobile-menu').classList.remove('open'); }
+
+  /* ========================
+     SCROLL ANIMATIONS
+  ========================= */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  function observeAll() {
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => observer.observe(el));
+  }
+
+  /* ========================
+     NAVBAR SCROLL
+  ========================= */
+  window.addEventListener('scroll', () => {
+    const nb = document.getElementById('navbar');
+    nb.classList.toggle('scrolled', window.scrollY > 30);
+    // Progress bar
+    const doc = document.documentElement;
+    const pct = (window.scrollY / (doc.scrollHeight - doc.clientHeight)) * 100;
+    document.getElementById('scroll-progress').style.width = pct + '%';
+    // Active nav based on scroll
+    const sections = [
+      { id: 'section-hero',      nav: 'nav-beranda' },
+      { id: 'section-features',  nav: 'nav-anggaran' },
+      { id: 'section-dashboard', nav: 'nav-anggaran' },
+      { id: 'section-voting',    nav: 'nav-voting' },
+      { id: 'section-profile',   nav: 'nav-profil' },
+      { id: 'section-audit',     nav: 'nav-audit' },
+    ];
+    let current = 'nav-beranda';
+    sections.forEach(s => {
+      const el = document.getElementById(s.id);
+      if (el && window.scrollY >= el.offsetTop - 150) current = s.nav;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    const activeEl = document.getElementById(current);
+    if (activeEl) activeEl.classList.add('active');
+  });
+
+  /* ========================
+     CHART TABS
+  ========================= */
+  function switchTab(btn) {
+    document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  /* ========================
+     COUNTER ANIMATION
+  ========================= */
+  function animateCounters() {
+    document.querySelectorAll('.counter').forEach(el => {
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      const isFloat = !Number.isInteger(target);
+      let start = 0; const duration = 1800;
+      const step = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const cur = target * ease;
+        el.textContent = (isFloat ? cur.toFixed(1) : Math.floor(cur)) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ========================
+     LIVE TIME
+  ========================= */
+  function updateLiveTime() {
+    const el = document.getElementById('live-time');
+    if (el) el.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  setInterval(updateLiveTime, 1000);
+  updateLiveTime();
+
+  /* ========================
+     CSS SPIN KEYFRAME
+  ========================= */
+  const style = document.createElement('style');
+  style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+  document.head.appendChild(style);
+
+  /* ========================
+     INIT
+  ========================= */
+  document.addEventListener('DOMContentLoaded', () => {
+    renderBarChart();
+    renderProgressList();
+    renderAuditFeed();
+    renderVoting('semua');
+    renderActivityList();
+    renderAuditTable(auditData);
+    renderBlockChain();
+    observeAll();
+    animateCounters();
+  });
+
+  // Close modal on overlay click
+  document.getElementById('vote-modal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+</script>
+</body>
+</html>
